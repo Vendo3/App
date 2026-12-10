@@ -1,0 +1,11 @@
+{
+  "name": "postgres-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "check": "node --check api/health.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2"
+  }
+}
