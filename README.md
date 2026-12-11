@@ -16,3 +16,7 @@ Adiciona um colaborador, guarda um registo de falta ou de horas extra e consulta
 A API está preparada para o runtime Node.js da Vercel. Um deploy que disponibilize a app precisa de `DATABASE_URL` e `APP_PASSWORD` configuradas no ambiente do projeto. O endpoint `/api/health` valida a ligação ao PostgreSQL.
 
 O plano Vercel Hobby tem uso pessoal e não comercial. A operação comercial requer alojamento cujo plano permita esse uso. O protótipo tem um único acesso de gestor.
+
+## Publicação automática no Cloudflare
+
+O Cloudflare Workers Builds acompanha o ramo `main`. Cada push executa `npm ci && npm run check` e, se as verificações passarem, publica a app com `npx wrangler deploy`. Os segredos de produção são configurados no Worker.
