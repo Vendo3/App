@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assiduidade</title>
+  <link rel="stylesheet" href="/assiduidade.css?v=3">
+  <script src="/assiduidade.js?v=3" defer></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="wrap marca"><span class="marca-icone" aria-hidden="true">✓</span> Assiduidade</div>
+  </header>
+  <main class="wrap">
+    <section id="acesso" class="cartao acesso">
+      <h1>Entrar como gestor</h1>
+      <form id="login">
+        <label>Palavra-passe<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="primario" type="submit">Entrar</button>
+      </form>
+    </section>
+    <div id="painel" hidden>
+      <section class="diario" aria-labelledby="titulo-dia">
+        <div class="cabecalho">
+          <h1 id="titulo-dia">Resumo do dia</h1>
+          <label>Dia a consultar<input id="dia" type="date" required></label>
+        </div>
+        <div class="linha">
+          <article class="cartao categoria faltas">
+            <h2>Quem faltou</h2>
+            <ul id="faltas-dia"></ul>
+          </article>
+          <article class="cartao categoria extra">
+            <h2>Quem fez horas extra</h2>
+            <ul id="extras-dia"></ul>
+          </article>
+        </div>
+      </section>
+      <div class="linha acoes">
+        <button type="button" class="acao faltas" data-tipo="falta"><span aria-hidden="true">+</span> Registar falta</button>
+        <button type="button" class="acao extra" data-tipo="extra"><span aria-hidden="true">+</span> Registar horas extra</button>
+      </div>
+      <section class="cartao mensal" aria-labelledby="titulo-mes">
+        <div class="cabecalho"><h2 id="titulo-mes">Resumo mensal</h2><label>Mês<input id="mes" type="month"></label></div>
+        <div class="linha totais">
+          <p>Faltas <strong id="total-faltas">0 h 0 min</strong></p>
+          <p>Horas extra <strong id="total-extra">0 h 0 min</strong></p>
+        </div>
+        <div class="scroll"><table><thead><tr><th>Data</th><th>Funcionário</th><th>Tipo</th><th>Duração</th></tr></thead><tbody id="registos"></tbody></table></div>
+      </section>
+      <section class="cartao funcionario" aria-labelledby="titulo-funcionario">
+        <h2 id="titulo-funcionario">Adicionar funcionário</h2>
+        <form id="colaborador">
+          <label>Nome<input name="nome" maxlength="120" required></label>
+          <button class="secundario" type="submit">Adicionar</button>
+        </form>
+      </section>
+    </div>
+    <p id="estado" role="status" aria-live="polite"></p>
+    <dialog id="janela-registo" aria-labelledby="titulo-registo">
+      <h2 id="titulo-registo"></h2>
+      <form id="registo">
+        <input type="hidden" name="tipo">
+        <label>Funcionário<select id="colaboradores" name="colaborador_id" required autofocus></select></label>
+        <div class="linha">
+          <label><span id="rotulo-data">Data</span><input type="date" name="data" required></label>
+          <label id="campo-data-fim" hidden>Data de fim<input type="date" name="data_fim" disabled required></label>
+        </div>
+        <label id="campo-periodo" hidden>Tipo de falta
+          <select name="periodo" disabled>
+            <option value="inteiro">Dia inteiro</option>
+            <option value="parcial">Horas ou minutos</option>
+          </select>
+        </label>
+        <fieldset id="campos-duracao">
+          <legend id="rotulo-duracao">Duração</legend>
+          <div class="linha">
+            <label>Horas<input type="number" name="horas" min="0" max="24" value="0" required></label>
+            <label>Minutos<input type="number" name="minutos" min="0" max="59" value="0" required></label>
+          </div>
+        </fieldset>
+        <p id="erro-registo" role="alert"></p>
+        <div class="botoes">
+          <button type="button" class="secundario" id="cancelar-registo">Cancelar</button>
+          <button type="submit" class="primario">Guardar registo</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

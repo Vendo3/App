@@ -1,6 +1,6 @@
 const { neon } = require('@neondatabase/serverless');
 
-module.exports = async function handler(req, res) {
+module.exports = async function handler(req, res, env = process.env) {
   res.setHeader('Cache-Control', 'no-store');
 
   if (req.method !== 'GET') {
@@ -9,7 +9,7 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const sql = neon(process.env.DATABASE_URL);
+    const sql = neon(env.DATABASE_URL);
     await sql`SELECT 1`;
     return res.status(200).json({ ok: true });
   } catch {

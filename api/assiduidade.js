@@ -1,0 +1,85 @@
+const { createHash, timingSafeEqual } = require('node:crypto');
+const { neon } = require('@neondatabase/serverless');
+const digest = value => createHash('sha256').update(value).digest();
+
+function dataValida(data) {
+  return typeof data === 'string' && /^[1-9]\d{3}-\d{2}-\d{2}$/.test(data) &&
+    Number.isFinite(Date.parse(data)) && new Date(data).toISOString().slice(0, 10) === data;
+}
+
+module.exports = async function handler(req, res, env = process.env) {
+  res.setHeader('Cache-Control', 'no-store');
+  const password = env.APP_PASSWORD;
+  if (!password || !env.DATABASE_URL) {
+    return res.status(503).json({ erro: 'Falta configurar o acesso à aplicação.' });
+  }
+  const expected = 'Basic ' + Buffer.from('gestor:' + password).toString('base64');
+  if (!timingSafeEqual(digest(req.headers.authorization || ''), digest(expected))) {
+    res.setHeader('WWW-Authenticate', 'Basic realm="Assiduidade"');
+    return res.status(401).json({ erro: 'Acesso reservado ao gestor.' });
+  }
+
+  const sql = neon(env.DATABASE_URL);
+  try {
+    if (req.method === 'GET') {
+      const mes = req.query.mes;
+      if (typeof mes !== 'string' || !/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(mes)) {
+        return res.status(400).json({ erro: 'Indica um mês válido.' });
+      }
+      const inicio = mes + '-01';
+      const [colaboradores, registos] = await sql.transaction([
+        sql`SELECT id, nome FROM public.colaboradores ORDER BY nome, id`,
+        sql`SELECT r.id, r.tipo, r.data::text, r.minutos, r.colaborador_id, c.nome
+            FROM (
+              SELECT id, 'falta' AS tipo, data, minutos, colaborador_id FROM public.faltas
+              UNION ALL
+              SELECT id, 'extra', data, minutos, colaborador_id FROM public.horas_extra
+            ) r JOIN public.colaboradores c ON c.id = r.colaborador_id
+            WHERE r.data >= ${inicio}::date AND r.data < ${inicio}::date + interval '1 month'
+            ORDER BY r.data DESC, r.tipo, r.id DESC`
+      ]);
+      return res.status(200).json({ colaboradores, registos });
+    }
+    if (req.method !== 'POST') {
+      res.setHeader('Allow', 'GET, POST');
+      return res.status(405).json({ erro: 'Método inválido.' });
+    }
+    if (req.headers['x-assiduidade'] !== '1' ||
+        req.headers['content-type']?.split(';')[0] !== 'application/json') {
+      return res.status(415).json({ erro: 'Pedido inválido.' });
+    }
+    const { tipo, nome, colaborador_id, data, data_fim = data, minutos } = req.body || {};
+    if (tipo === 'colaborador') {
+      if (typeof nome !== 'string' || !nome.trim() || nome.trim().length > 120) {
+        return res.status(400).json({ erro: 'Indica um nome até 120 caracteres.' });
+      }
+      await sql`INSERT INTO public.colaboradores (nome) VALUES (${nome.trim()})`;
+      return res.status(201).json({ ok: true });
+    }
+    const falta = tipo === 'falta';
+    const diaInteiro = falta && minutos === null;
+    if ((!falta && tipo !== 'extra') || !Number.isInteger(colaborador_id) ||
+        colaborador_id < 1 || colaborador_id > 2147483647 || !dataValida(data) ||
+        (!diaInteiro && (!Number.isInteger(minutos) || minutos < 1 || minutos > 1440))) {
+      return res.status(400).json({ erro: 'Verifica o funcionário, a data e a duração.' });
+    }
+    if (falta) {
+      if (!dataValida(data_fim) || data_fim < data) {
+        return res.status(400).json({ erro: 'A data de fim tem de ser igual ou posterior à data de início.' });
+      }
+      if (Date.parse(data_fim) - Date.parse(data) >= 366 * 86400000) {
+        return res.status(400).json({ erro: 'Regista, no máximo, 366 dias de cada vez.' });
+      }
+      await sql`INSERT INTO public.faltas (colaborador_id, data, minutos)
+                SELECT ${colaborador_id}, ${data}::date + dia, ${minutos}
+                FROM generate_series(0, ${data_fim}::date - ${data}::date) AS periodo(dia)`;
+    } else {
+      await sql`INSERT INTO public.horas_extra (colaborador_id, data, minutos)
+                VALUES (${colaborador_id}, ${data}, ${minutos})`;
+    }
+    return res.status(201).json({ ok: true });
+  } catch (error) {
+    if (error.code === '23503') return res.status(400).json({ erro: 'O funcionário não existe.' });
+    return res.status(500).json({ erro: 'Não foi possível aceder aos registos.' });
+  }
+};

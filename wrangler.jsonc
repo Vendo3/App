@@ -1,0 +1,13 @@
+{
+  "name": "gestao-assiduidade-vendo3",
+  "main": "./worker.mjs",
+  "compatibility_date": "2026-03-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "build": { "command": "node build-cloudflare.js" },
+  "assets": {
+    "directory": "./.cloudflare-assets",
+    "run_worker_first": ["/api/*"]
+  }
+}
