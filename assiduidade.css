@@ -9,7 +9,7 @@
 * { box-sizing: border-box; }
 body, h1, h2, p { margin: 0; }
 .wrap { width: min(990px, calc(100% - 2rem)); margin-inline: auto; }
-.topo { background: #122541; color: white; }
+.topo { background: linear-gradient(110deg, #153157, #2859a5); color: white; }
 .marca { display: flex; align-items: center; gap: .75rem; min-height: 66px; font-size: 1.15rem; font-weight: 750; }
 .marca-icone { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #385e98; }
 main { padding-block: 2rem 3rem; }
