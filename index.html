@@ -4,12 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Assiduidade</title>
-  <link rel="stylesheet" href="/assiduidade.css?v=4">
-  <script src="/assiduidade.js?v=3" defer></script>
+  <meta name="theme-color" content="#153157">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="stylesheet" href="/assiduidade.css?v=5">
+  <script src="/assiduidade.js?v=4" defer></script>
 </head>
 <body>
   <header class="topo">
-    <div class="wrap marca"><span class="marca-icone" aria-hidden="true">✓</span> Assiduidade</div>
+    <div class="wrap barra-topo">
+      <div class="marca"><span class="marca-icone" aria-hidden="true">✓</span> Assiduidade</div>
+      <button id="instalar-app" type="button" class="instalar" hidden>Instalar app</button>
+    </div>
   </header>
   <main class="wrap">
     <section id="acesso" class="cartao acesso">
@@ -57,6 +64,12 @@
       </section>
     </div>
     <p id="estado" role="status" aria-live="polite"></p>
+    <dialog id="ajuda-instalacao" aria-labelledby="titulo-instalacao">
+      <h2 id="titulo-instalacao">Instalar Assiduidade</h2>
+      <p><strong>Android</strong> No Chrome, abre o menu ⋮ e escolhe <b>Adicionar ao ecrã principal</b> ou <b>Instalar app</b>.</p>
+      <p><strong>iPhone</strong> No Safari, toca em <b>Partilhar</b> e em <b>Adicionar ao ecrã principal</b>. Se aparecer <b>Abrir como app web</b>, ativa a opção antes de adicionar.</p>
+      <form method="dialog" class="botoes"><button type="submit" class="primario">Fechar</button></form>
+    </dialog>
     <dialog id="janela-registo" aria-labelledby="titulo-registo">
       <h2 id="titulo-registo"></h2>
       <form id="registo">

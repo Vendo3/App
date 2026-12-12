@@ -65,3 +65,7 @@ dialog h2 { margin-bottom: 1rem; }
 [hidden] { display: none !important; }
 fieldset { border: 0; min-width: 0; margin: 0; padding: 0; }
 legend { font-size: .9rem; font-weight: 700; margin-bottom: .35rem; padding: 0; }
+.barra-topo { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.instalar { color: white; background: #ffffff19; border: 1px solid #ffffff72; }
+#ajuda-instalacao p { margin-bottom: 1rem; }
+#ajuda-instalacao strong { font-size: 1rem; }

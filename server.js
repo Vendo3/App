@@ -7,14 +7,18 @@ const assiduidade = require('./api/assiduidade');
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
   ['/assiduidade.css', ['assiduidade.css', 'text/css']],
-  ['/assiduidade.js', ['assiduidade.js', 'text/javascript']]
+  ['/assiduidade.js', ['assiduidade.js', 'text/javascript']],
+  ['/manifest.webmanifest', ['manifest.webmanifest', 'application/manifest+json']],
+  ['/icon-180.png', ['icon-180.png', 'image/png']],
+  ['/icon-192.png', ['icon-192.png', 'image/png']],
+  ['/icon-512.png', ['icon-512.png', 'image/png']]
 ]);
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (assets.has(url.pathname)) {
     const [file, type] = assets.get(url.pathname);
-    res.setHeader('Content-Type', type + '; charset=utf-8');
+    res.setHeader('Content-Type', type.startsWith('text/') ? type + '; charset=utf-8' : type);
     res.end(await readFile(join(__dirname, file)));
     return;
   }

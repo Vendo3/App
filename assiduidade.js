@@ -192,3 +192,37 @@ document.querySelector('#login').addEventListener('submit', async evento => {
     botao.disabled = false;
   }
 });
+
+const botaoInstalar = document.querySelector('#instalar-app');
+const ajudaInstalacao = document.querySelector('#ajuda-instalacao');
+const modoApp = window.matchMedia('(display-mode: standalone)');
+let pedidoInstalacao;
+botaoInstalar.hidden = modoApp.matches || navigator.standalone === true;
+
+window.addEventListener('beforeinstallprompt', evento => {
+  evento.preventDefault();
+  pedidoInstalacao = evento;
+});
+
+window.addEventListener('appinstalled', () => {
+  pedidoInstalacao = undefined;
+  botaoInstalar.hidden = true;
+});
+
+botaoInstalar.addEventListener('click', async () => {
+  if (!pedidoInstalacao) {
+    ajudaInstalacao.showModal();
+    return;
+  }
+  const prompt = pedidoInstalacao;
+  pedidoInstalacao = undefined;
+  botaoInstalar.disabled = true;
+  try {
+    const escolha = await prompt.prompt();
+    if (escolha.outcome === 'accepted') botaoInstalar.hidden = true;
+  } catch {
+    ajudaInstalacao.showModal();
+  } finally {
+    botaoInstalar.disabled = false;
+  }
+});
