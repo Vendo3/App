@@ -8,8 +8,8 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/icon-180.png">
-  <link rel="stylesheet" href="/assiduidade.css?v=5">
-  <script src="/assiduidade.js?v=4" defer></script>
+  <link rel="stylesheet" href="/assiduidade.css?v=6">
+  <script src="/assiduidade.js?v=5" defer></script>
 </head>
 <body>
   <header class="topo">
@@ -56,11 +56,15 @@
         <div class="scroll"><table><thead><tr><th>Data</th><th>Funcionário</th><th>Tipo</th><th>Duração</th></tr></thead><tbody id="registos"></tbody></table></div>
       </section>
       <section class="cartao funcionario" aria-labelledby="titulo-funcionario">
-        <h2 id="titulo-funcionario">Adicionar funcionário</h2>
+        <h2 id="titulo-funcionario">Funcionários</h2>
         <form id="colaborador">
           <label>Nome<input name="nome" maxlength="120" required></label>
-          <button class="secundario" type="submit">Adicionar</button>
+          <button class="secundario" type="submit">Adicionar funcionário</button>
         </form>
+        <details class="gestao-funcionarios">
+          <summary>Gerir funcionários</summary>
+          <ul id="lista-funcionarios" aria-label="Funcionários"></ul>
+        </details>
       </section>
     </div>
     <p id="estado" role="status" aria-live="polite"></p>

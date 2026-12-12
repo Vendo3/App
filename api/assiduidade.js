@@ -28,7 +28,7 @@ module.exports = async function handler(req, res, env = process.env) {
       }
       const inicio = mes + '-01';
       const [colaboradores, registos] = await sql.transaction([
-        sql`SELECT id, nome FROM public.colaboradores ORDER BY nome, id`,
+        sql`SELECT id, nome, ativo FROM public.colaboradores ORDER BY nome, id`,
         sql`SELECT r.id, r.tipo, r.data::text, r.minutos, r.colaborador_id, c.nome
             FROM (
               SELECT id, 'falta' AS tipo, data, minutos, colaborador_id FROM public.faltas
@@ -48,7 +48,7 @@ module.exports = async function handler(req, res, env = process.env) {
         req.headers['content-type']?.split(';')[0] !== 'application/json') {
       return res.status(415).json({ erro: 'Pedido inválido.' });
     }
-    const { tipo, nome, colaborador_id, data, data_fim = data, minutos } = req.body || {};
+    const { tipo, nome, colaborador_id, data, data_fim = data, minutos, ativo } = req.body || {};
     if (tipo === 'colaborador') {
       if (typeof nome !== 'string' || !nome.trim() || nome.trim().length > 120) {
         return res.status(400).json({ erro: 'Indica um nome até 120 caracteres.' });
@@ -56,13 +56,24 @@ module.exports = async function handler(req, res, env = process.env) {
       await sql`INSERT INTO public.colaboradores (nome) VALUES (${nome.trim()})`;
       return res.status(201).json({ ok: true });
     }
+    const idValido = Number.isInteger(colaborador_id) && colaborador_id >= 1 && colaborador_id <= 2147483647;
+    if (tipo === 'estado_funcionario') {
+      if (!idValido || typeof ativo !== 'boolean') {
+        return res.status(400).json({ erro: 'Seleciona um funcionário e um estado válido.' });
+      }
+      const alterados = await sql`UPDATE public.colaboradores SET ativo = ${ativo}
+        WHERE id = ${colaborador_id} RETURNING id`;
+      if (!alterados.length) return res.status(404).json({ erro: 'O funcionário não existe.' });
+      return res.status(200).json({ ok: true });
+    }
+
     const falta = tipo === 'falta';
     const diaInteiro = falta && minutos === null;
-    if ((!falta && tipo !== 'extra') || !Number.isInteger(colaborador_id) ||
-        colaborador_id < 1 || colaborador_id > 2147483647 || !dataValida(data) ||
+    if ((!falta && tipo !== 'extra') || !idValido || !dataValida(data) ||
         (!diaInteiro && (!Number.isInteger(minutos) || minutos < 1 || minutos > 1440))) {
       return res.status(400).json({ erro: 'Verifica o funcionário, a data e a duração.' });
     }
+    let inseridos;
     if (falta) {
       if (!dataValida(data_fim) || data_fim < data) {
         return res.status(400).json({ erro: 'A data de fim tem de ser igual ou posterior à data de início.' });
@@ -70,13 +81,18 @@ module.exports = async function handler(req, res, env = process.env) {
       if (Date.parse(data_fim) - Date.parse(data) >= 366 * 86400000) {
         return res.status(400).json({ erro: 'Regista, no máximo, 366 dias de cada vez.' });
       }
-      await sql`INSERT INTO public.faltas (colaborador_id, data, minutos)
-                SELECT ${colaborador_id}, ${data}::date + dia, ${minutos}
-                FROM generate_series(0, ${data_fim}::date - ${data}::date) AS periodo(dia)`;
+      inseridos = await sql`INSERT INTO public.faltas (colaborador_id, data, minutos)
+                SELECT c.id, ${data}::date + dia, ${minutos}::integer
+                FROM generate_series(0, ${data_fim}::date - ${data}::date) AS periodo(dia)
+                CROSS JOIN (SELECT id FROM public.colaboradores WHERE id = ${colaborador_id} AND ativo FOR SHARE) c
+                RETURNING id`;
     } else {
-      await sql`INSERT INTO public.horas_extra (colaborador_id, data, minutos)
-                VALUES (${colaborador_id}, ${data}, ${minutos})`;
+      inseridos = await sql`INSERT INTO public.horas_extra (colaborador_id, data, minutos)
+                SELECT id, ${data}::date, ${minutos}::integer FROM public.colaboradores
+                WHERE id = ${colaborador_id} AND ativo FOR SHARE
+                RETURNING id`;
     }
+    if (!inseridos.length) return res.status(409).json({ erro: 'Seleciona um funcionário ativo.' });
     return res.status(201).json({ ok: true });
   } catch (error) {
     if (error.code === '23503') return res.status(400).json({ erro: 'O funcionário não existe.' });

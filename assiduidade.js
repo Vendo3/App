@@ -80,16 +80,56 @@ function mostrarDia(lista, registos, tipo, mensagemVazia) {
   }
 }
 
+function mostrarFuncionarios(funcionarios) {
+  const lista = document.querySelector('#lista-funcionarios');
+  lista.replaceChildren();
+  for (const funcionario of funcionarios) {
+    const item = document.createElement('li');
+    const nome = document.createElement('span');
+    const botao = document.createElement('button');
+    nome.textContent = funcionario.nome + (funcionario.ativo ? '' : ' (Inativo)');
+    botao.type = 'button';
+    botao.className = 'secundario';
+    botao.textContent = funcionario.ativo ? 'Desativar' : 'Reativar';
+    botao.setAttribute('aria-label', botao.textContent + ' ' + funcionario.nome);
+    botao.addEventListener('click', async () => {
+      botao.disabled = true;
+      try {
+        await pedido('/api/assiduidade', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Assiduidade': '1' },
+          body: JSON.stringify({ tipo: 'estado_funcionario', colaborador_id: funcionario.id, ativo: !funcionario.ativo })
+        });
+        await listar();
+        estado.textContent = funcionario.ativo ? 'Funcionário desativado.' : 'Funcionário reativado.';
+      } catch (erro) {
+        estado.textContent = erro.message;
+      } finally {
+        botao.disabled = false;
+      }
+    });
+    item.append(nome, botao);
+    lista.append(item);
+  }
+  if (!funcionarios.length) {
+    const item = document.createElement('li');
+    item.textContent = 'Ainda não há funcionários.';
+    lista.append(item);
+  }
+}
+
 async function listar() {
   const mesPedido = mes.value;
   const { colaboradores, registos } = await pedido('/api/assiduidade?mes=' + encodeURIComponent(mesPedido));
   if (mesPedido !== mes.value) return;
   mostrarDia(document.querySelector('#faltas-dia'), registos, 'falta', 'Sem faltas registadas.');
   mostrarDia(document.querySelector('#extras-dia'), registos, 'extra', 'Sem horas extra registadas.');
+  mostrarFuncionarios(colaboradores);
+  const ativos = colaboradores.filter(pessoa => pessoa.ativo);
   const seletor = document.querySelector('#colaboradores');
   const anterior = seletor.value;
-  seletor.replaceChildren(new Option('Selecionar', ''), ...colaboradores.map(pessoa => new Option(pessoa.nome, pessoa.id)));
-  if (colaboradores.some(pessoa => String(pessoa.id) === anterior)) seletor.value = anterior;
+  seletor.replaceChildren(new Option('Selecionar', ''), ...ativos.map(pessoa => new Option(pessoa.nome, pessoa.id)));
+  if (ativos.some(pessoa => String(pessoa.id) === anterior)) seletor.value = anterior;
 
   const tabela = document.querySelector('#registos');
   tabela.replaceChildren();
