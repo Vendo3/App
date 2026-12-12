@@ -5,9 +5,9 @@ Protótipo com acesso para um gestor e dados no PostgreSQL do Neon.
 ## Teste local
 
 1. Instala as dependências com `npm ci`.
-2. Cria o ficheiro `.env.assiduidade.local` a partir de `.env.example`. Usa a ligação do Neon em `DATABASE_URL` e escolhe uma palavra-passe longa e única em `APP_PASSWORD`. O Git ignora o ficheiro local.
+2. Cria o ficheiro `.env.assiduidade.local` a partir de `.env.example`. Usa a ligação do Neon em `DATABASE_URL` e escolhe um PIN numérico longo e único em `APP_PASSWORD`. O Git ignora o ficheiro local.
 3. Para preparar uma base de dados nova, executa `node --env-file=.env.assiduidade.local migrations/apply.js`.
-4. Executa `npm run dev` e abre [Assiduidade](http://localhost:3000). No formulário de entrada, usa a palavra-passe definida em `APP_PASSWORD`.
+4. Executa `npm run dev` e abre [Assiduidade](http://localhost:3000). No formulário de entrada, usa o PIN definido em `APP_PASSWORD`.
 
 Adiciona um colaborador, guarda um registo de falta ou de horas extra e consulta o resumo do mês. Usa dados fictícios nesta fase.
 
