@@ -1,4 +1,6 @@
-const mes = document.querySelector('#mes');
+const periodo = document.querySelector('#periodo-resumo');
+const intervaloResumo = document.querySelector('#intervalo-resumo');
+let consultaAtual = 0;
 const dia = document.querySelector('#dia');
 const registo = document.querySelector('#registo');
 const estado = document.querySelector('#estado');
@@ -41,7 +43,6 @@ document.querySelector('#cancelar-registo').addEventListener('click', () => jane
 let authorization;
 const portugal = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Lisbon' });
 const hoje = portugal.format(new Date());
-mes.value = hoje.slice(0, 7);
 dia.value = hoje;
 registo.elements.data.value = hoje;
 
@@ -80,6 +81,38 @@ function mostrarDia(lista, registos, tipo, mensagemVazia) {
   }
 }
 
+const janelaEliminar = document.querySelector('#janela-eliminar');
+const formEliminar = document.querySelector('#form-eliminar');
+const cancelarEliminar = document.querySelector('#cancelar-eliminar');
+const erroEliminar = document.querySelector('#erro-eliminar');
+let funcionarioAEliminar;
+
+cancelarEliminar.addEventListener('click', () => janelaEliminar.close());
+janelaEliminar.addEventListener('cancel', evento => {
+  if (cancelarEliminar.disabled) evento.preventDefault();
+});
+formEliminar.addEventListener('submit', async evento => {
+  evento.preventDefault();
+  const botao = formEliminar.querySelector('[type=submit]');
+  cancelarEliminar.disabled = botao.disabled = true;
+  erroEliminar.textContent = '';
+  try {
+    await pedido('/api/assiduidade', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Assiduidade': '1' },
+      body: JSON.stringify({ tipo: 'eliminar_funcionario', colaborador_id: funcionarioAEliminar.id, confirmar: true })
+    });
+    janelaEliminar.close();
+    estado.textContent = 'Funcionário eliminado.';
+    await listar();
+    document.querySelector('.gestao-funcionarios summary').focus();
+  } catch (erro) {
+    (janelaEliminar.open ? erroEliminar : estado).textContent = erro.message;
+  } finally {
+    cancelarEliminar.disabled = botao.disabled = false;
+  }
+});
+
 function mostrarFuncionarios(funcionarios) {
   const lista = document.querySelector('#lista-funcionarios');
   lista.replaceChildren();
@@ -108,7 +141,21 @@ function mostrarFuncionarios(funcionarios) {
         botao.disabled = false;
       }
     });
-    item.append(nome, botao);
+    const acoes = document.createElement('div');
+    acoes.className = 'acoes-funcionario';
+    const eliminar = document.createElement('button');
+    eliminar.type = 'button';
+    eliminar.className = 'perigo';
+    eliminar.textContent = 'Eliminar';
+    eliminar.setAttribute('aria-label', 'Eliminar ' + funcionario.nome);
+    eliminar.addEventListener('click', () => {
+      funcionarioAEliminar = funcionario;
+      document.querySelector('#nome-eliminar').textContent = funcionario.nome;
+      erroEliminar.textContent = '';
+      janelaEliminar.showModal();
+    });
+    acoes.append(botao, eliminar);
+    item.append(nome, acoes);
     lista.append(item);
   }
   if (!funcionarios.length) {
@@ -119,9 +166,12 @@ function mostrarFuncionarios(funcionarios) {
 }
 
 async function listar() {
-  const mesPedido = mes.value;
-  const { colaboradores, registos } = await pedido('/api/assiduidade?mes=' + encodeURIComponent(mesPedido));
-  if (mesPedido !== mes.value) return;
+  const consulta = ++consultaAtual;
+  const parametros = new URLSearchParams({ periodo: periodo.value, dia: dia.value });
+  const { colaboradores, registos, intervalo } = await pedido('/api/assiduidade?' + parametros);
+  if (consulta !== consultaAtual) return;
+  const formatarData = data => data.split('-').reverse().join('/');
+  intervaloResumo.textContent = formatarData(intervalo.inicio) + ' a ' + formatarData(intervalo.fim);
   mostrarDia(document.querySelector('#faltas-dia'), registos, 'falta', 'Sem faltas registadas.');
   mostrarDia(document.querySelector('#extras-dia'), registos, 'extra', 'Sem horas extra registadas.');
   mostrarFuncionarios(colaboradores);
@@ -139,7 +189,7 @@ async function listar() {
     if (linha.minutos === null) diasInteiros++;
     else totais[linha.tipo] += linha.minutos;
     const tr = tabela.insertRow();
-    for (const valor of [linha.data.split('-').reverse().join('/'), linha.nome,
+    for (const valor of [formatarData(linha.data), linha.nome,
       linha.tipo === 'falta' ? 'Falta' : 'Horas extra', linha.minutos === null ? 'Dia inteiro' : duracao(linha.minutos)]) {
       tr.insertCell().textContent = valor;
     }
@@ -147,7 +197,7 @@ async function listar() {
   if (!registos.length) {
     const celula = tabela.insertRow().insertCell();
     celula.colSpan = 4;
-    celula.textContent = 'Ainda não há registos neste mês.';
+    celula.textContent = 'Ainda não há registos neste período.';
   }
   const dias = diasInteiros + (diasInteiros === 1 ? ' dia inteiro' : ' dias inteiros');
   document.querySelector('#total-faltas').textContent =
@@ -168,7 +218,6 @@ async function guardar(evento, preparar) {
       body: JSON.stringify(dados)
     });
     if (dados.data) {
-      mes.value = dados.data.slice(0, 7);
       dia.value = dados.data;
       janela.close();
     } else {
@@ -199,18 +248,12 @@ function atualizarLista() {
 }
 
 dia.addEventListener('change', () => {
-  if (!dia.value) return;
-  mes.value = dia.value.slice(0, 7);
+  if (!dia.value) dia.value = hoje;
   registo.elements.data.value = dia.value;
   atualizarLista();
 });
 
-mes.addEventListener('change', () => {
-  if (!mes.value) return;
-  if (!dia.value.startsWith(mes.value + '-')) dia.value = mes.value + '-01';
-  registo.elements.data.value = dia.value;
-  atualizarLista();
-});
+periodo.addEventListener('change', atualizarLista);
 document.querySelector('#login').addEventListener('submit', async evento => {
   evento.preventDefault();
   const form = evento.currentTarget;

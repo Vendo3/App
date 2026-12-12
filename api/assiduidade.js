@@ -7,6 +7,26 @@ function dataValida(data) {
     Number.isFinite(Date.parse(data)) && new Date(data).toISOString().slice(0, 10) === data;
 }
 
+function intervaloResumo(query) {
+  const periodo = query.periodo ?? 'mensal';
+  const data = query.dia ?? (typeof query.mes === 'string' ? query.mes + '-01' : undefined);
+  if (!dataValida(data) || !['semanal', 'mensal', 'anual'].includes(periodo)) return null;
+
+  const inicio = new Date(data);
+  if (periodo === 'semanal') inicio.setUTCDate(inicio.getUTCDate() - (inicio.getUTCDay() + 6) % 7);
+  else if (periodo === 'mensal') inicio.setUTCDate(1);
+  else inicio.setUTCMonth(0, 1);
+
+  const fim = new Date(inicio);
+  if (periodo === 'semanal') fim.setUTCDate(fim.getUTCDate() + 6);
+  else if (periodo === 'mensal') fim.setUTCMonth(fim.getUTCMonth() + 1, 0);
+  else fim.setUTCMonth(11, 31);
+  return {
+    inicio: inicio.toISOString().slice(0, 10),
+    fim: fim.toISOString().split('T')[0].replace(/^\+0/, '')
+  };
+}
+
 module.exports = async function handler(req, res, env = process.env) {
   res.setHeader('Cache-Control', 'no-store');
   const password = env.APP_PASSWORD;
@@ -22,11 +42,8 @@ module.exports = async function handler(req, res, env = process.env) {
   const sql = neon(env.DATABASE_URL);
   try {
     if (req.method === 'GET') {
-      const mes = req.query.mes;
-      if (typeof mes !== 'string' || !/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(mes)) {
-        return res.status(400).json({ erro: 'Indica um mês válido.' });
-      }
-      const inicio = mes + '-01';
+      const intervalo = intervaloResumo(req.query);
+      if (!intervalo) return res.status(400).json({ erro: 'Indica uma data e um período válidos.' });
       const [colaboradores, registos] = await sql.transaction([
         sql`SELECT id, nome, ativo FROM public.colaboradores ORDER BY nome, id`,
         sql`SELECT r.id, r.tipo, r.data::text, r.minutos, r.colaborador_id, c.nome
@@ -35,10 +52,10 @@ module.exports = async function handler(req, res, env = process.env) {
               UNION ALL
               SELECT id, 'extra', data, minutos, colaborador_id FROM public.horas_extra
             ) r JOIN public.colaboradores c ON c.id = r.colaborador_id
-            WHERE r.data >= ${inicio}::date AND r.data < ${inicio}::date + interval '1 month'
+            WHERE r.data BETWEEN ${intervalo.inicio}::date AND ${intervalo.fim}::date
             ORDER BY r.data DESC, r.tipo, r.id DESC`
       ]);
-      return res.status(200).json({ colaboradores, registos });
+      return res.status(200).json({ colaboradores, registos, intervalo });
     }
     if (req.method !== 'POST') {
       res.setHeader('Allow', 'GET, POST');
@@ -64,6 +81,20 @@ module.exports = async function handler(req, res, env = process.env) {
       const alterados = await sql`UPDATE public.colaboradores SET ativo = ${ativo}
         WHERE id = ${colaborador_id} RETURNING id`;
       if (!alterados.length) return res.status(404).json({ erro: 'O funcionário não existe.' });
+      return res.status(200).json({ ok: true });
+    }
+
+    if (tipo === 'eliminar_funcionario') {
+      if (!idValido || req.body.confirmar !== true) {
+        return res.status(400).json({ erro: 'Confirma a eliminação do funcionário.' });
+      }
+      const [, , , eliminados] = await sql.transaction([
+        sql`SELECT id FROM public.colaboradores WHERE id = ${colaborador_id} FOR UPDATE`,
+        sql`DELETE FROM public.faltas WHERE colaborador_id = ${colaborador_id}`,
+        sql`DELETE FROM public.horas_extra WHERE colaborador_id = ${colaborador_id}`,
+        sql`DELETE FROM public.colaboradores WHERE id = ${colaborador_id} RETURNING id`
+      ]);
+      if (!eliminados.length) return res.status(404).json({ erro: 'O funcionário não existe.' });
       return res.status(200).json({ ok: true });
     }
 

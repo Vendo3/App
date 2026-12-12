@@ -8,8 +8,8 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/icon-180.png">
-  <link rel="stylesheet" href="/assiduidade.css?v=6">
-  <script src="/assiduidade.js?v=5" defer></script>
+  <link rel="stylesheet" href="/assiduidade.css?v=7">
+  <script src="/assiduidade.js?v=6" defer></script>
 </head>
 <body>
   <header class="topo">
@@ -48,7 +48,14 @@
         <button type="button" class="acao extra" data-tipo="extra"><span aria-hidden="true">+</span> Registar horas extra</button>
       </div>
       <section class="cartao mensal" aria-labelledby="titulo-mes">
-        <div class="cabecalho"><h2 id="titulo-mes">Resumo mensal</h2><label>Mês<input id="mes" type="month"></label></div>
+        <div class="cabecalho">
+          <div><h2 id="titulo-mes">Resumo por período</h2><p id="intervalo-resumo" aria-live="polite"></p></div>
+          <label>Período<select id="periodo-resumo">
+            <option value="semanal">Semanal</option>
+            <option value="mensal" selected>Mensal</option>
+            <option value="anual">Anual</option>
+          </select></label>
+        </div>
         <div class="linha totais">
           <p>Faltas <strong id="total-faltas">0 h 0 min</strong></p>
           <p>Horas extra <strong id="total-extra">0 h 0 min</strong></p>
@@ -68,6 +75,17 @@
       </section>
     </div>
     <p id="estado" role="status" aria-live="polite"></p>
+    <dialog id="janela-eliminar" aria-labelledby="titulo-eliminar" aria-describedby="aviso-eliminar">
+      <h2 id="titulo-eliminar">Eliminar funcionário</h2>
+      <p id="aviso-eliminar">Vais eliminar <b id="nome-eliminar"></b> e todos os seus registos de faltas e horas extra. Esta ação é permanente.</p>
+      <p id="erro-eliminar" role="alert"></p>
+      <form id="form-eliminar">
+        <div class="botoes">
+          <button type="button" class="secundario" id="cancelar-eliminar" autofocus>Cancelar</button>
+          <button type="submit" class="perigo">Eliminar definitivamente</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="ajuda-instalacao" aria-labelledby="titulo-instalacao">
       <h2 id="titulo-instalacao">Instalar Assiduidade</h2>
       <p><strong>Android</strong> No Chrome, abre o menu ⋮ e escolhe <b>Adicionar ao ecrã principal</b> ou <b>Instalar app</b>.</p>
