@@ -77,7 +77,9 @@ function mostrarDia(lista, registos, tipo, mensagemVazia) {
   lista.replaceChildren();
   for (const linha of diarios) {
     const item = document.createElement('li');
-    const descricao = document.createElement('span');
+    const detalhe = document.createElement('details');
+    detalhe.className = 'registo-diario';
+    const descricao = document.createElement('summary');
     const titulo = tipo === 'falta' ? 'falta' : 'horas extra';
     const tempo = linha.minutos === null ? 'Dia inteiro' : duracao(linha.minutos);
     descricao.textContent = linha.nome + ' · ' + tempo;
@@ -105,7 +107,8 @@ function mostrarDia(lista, registos, tipo, mensagemVazia) {
     ));
 
     acoes.append(editar, apagar);
-    item.append(descricao, acoes);
+    detalhe.append(descricao, acoes);
+    item.append(detalhe);
     lista.append(item);
   }
   if (!diarios.length) {

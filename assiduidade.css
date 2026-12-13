@@ -86,3 +86,5 @@ legend { font-size: .9rem; font-weight: 700; margin-bottom: .35rem; padding: 0; 
 .acoes-registo { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .45rem; }
 .acoes-registo button { font-size: .9rem; }
 #funcionario-registo { font-weight: 650; }
+.registo-diario summary { cursor: pointer; min-height: 44px; padding-block: .6rem; }
+.registo-diario .acoes-registo { margin-top: .2rem; padding-bottom: .35rem; }
