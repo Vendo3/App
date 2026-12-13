@@ -8,15 +8,17 @@ const janela = document.querySelector('#janela-registo');
 const erroRegisto = document.querySelector('#erro-registo');
 const camposDuracao = document.querySelector('#campos-duracao');
 const campos = registo.elements;
+let registoEmEdicao;
 
 function atualizarFormulario() {
   const falta = campos.tipo.value === 'falta';
-  for (const [id, input] of [['campo-data-fim', campos.data_fim], ['campo-periodo', campos.periodo]]) {
-    document.getElementById(id).hidden = !falta;
-    input.disabled = !falta;
+  const camposFalta = [['campo-data-fim', campos.data_fim, falta && !registoEmEdicao], ['campo-periodo', campos.periodo, falta]];
+  for (const [id, input, visivel] of camposFalta) {
+    document.getElementById(id).hidden = !visivel;
+    input.disabled = !visivel;
   }
-  document.querySelector('#rotulo-data').textContent = falta ? 'Data de início' : 'Data';
-  document.querySelector('#rotulo-duracao').textContent = falta ? 'Duração por dia' : 'Duração';
+  document.querySelector('#rotulo-data').textContent = falta && !registoEmEdicao ? 'Data de início' : 'Data';
+  document.querySelector('#rotulo-duracao').textContent = falta && !registoEmEdicao ? 'Duração por dia' : 'Duração';
   camposDuracao.hidden = camposDuracao.disabled = falta && campos.periodo.value === 'inteiro';
 }
 
@@ -26,19 +28,31 @@ campos.data.addEventListener('change', () => {
   if (campos.data_fim.value < campos.data.value) campos.data_fim.value = campos.data.value;
 });
 
-for (const acao of document.querySelectorAll('[data-tipo]')) {
-  acao.addEventListener('click', () => {
-    registo.reset();
-    registo.elements.tipo.value = acao.dataset.tipo;
-    campos.data.value = dia.value || hoje;
-    campos.data_fim.min = campos.data_fim.value = campos.data.value;
-    atualizarFormulario();
-    erroRegisto.textContent = '';
-    document.querySelector('#titulo-registo').textContent = acao.textContent.trim().replace(/^\+\s*/, '');
-    janela.showModal();
-  });
+function abrirRegisto(tipo, titulo, linha) {
+  registoEmEdicao = linha;
+  registo.reset();
+  campos.tipo.value = tipo;
+  campos.data.value = linha?.data || dia.value || hoje;
+  campos.data_fim.min = campos.data_fim.value = campos.data.value;
+  const funcionario = document.querySelector('#funcionario-registo');
+  funcionario.hidden = !linha;
+  funcionario.textContent = linha?.nome ?? '';
+  document.querySelector('#campo-funcionario').hidden = Boolean(linha);
+  campos.colaborador_id.disabled = Boolean(linha);
+  if (linha) {
+    campos.periodo.value = linha.minutos === null ? 'inteiro' : 'parcial';
+    campos.horas.value = Math.floor((linha.minutos ?? 0) / 60);
+    campos.minutos.value = (linha.minutos ?? 0) % 60;
+  }
+  atualizarFormulario();
+  erroRegisto.textContent = '';
+  document.querySelector('#titulo-registo').textContent = titulo;
+  janela.showModal();
 }
 
+for (const acao of document.querySelectorAll('[data-tipo]')) {
+  acao.addEventListener('click', () => abrirRegisto(acao.dataset.tipo, acao.textContent.trim().replace(/^\+\s*/, '')));
+}
 document.querySelector('#cancelar-registo').addEventListener('click', () => janela.close());
 let authorization;
 const portugal = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Lisbon' });
@@ -59,33 +73,61 @@ function duracao(minutos) {
 }
 
 function mostrarDia(lista, registos, tipo, mensagemVazia) {
-  const porFuncionario = new Map();
-  for (const linha of registos) {
-    if (linha.tipo === tipo && linha.data === dia.value) {
-      const total = porFuncionario.get(linha.colaborador_id) || { nome: linha.nome, minutos: 0, inteiro: false };
-      total.minutos += linha.minutos ?? 0;
-      total.inteiro ||= linha.minutos === null;
-      porFuncionario.set(linha.colaborador_id, total);
-    }
-  }
+  const diarios = registos.filter(linha => linha.tipo === tipo && linha.data === dia.value);
   lista.replaceChildren();
-  for (const pessoa of porFuncionario.values()) {
+  for (const linha of diarios) {
     const item = document.createElement('li');
-    item.textContent = pessoa.nome + ' · ' + (pessoa.inteiro ? 'Dia inteiro' : duracao(pessoa.minutos));
+    const descricao = document.createElement('span');
+    const titulo = tipo === 'falta' ? 'falta' : 'horas extra';
+    const tempo = linha.minutos === null ? 'Dia inteiro' : duracao(linha.minutos);
+    descricao.textContent = linha.nome + ' · ' + tempo;
+
+    const acoes = document.createElement('div');
+    acoes.className = 'acoes-registo';
+    const editar = document.createElement('button');
+    editar.type = 'button';
+    editar.className = 'secundario';
+    editar.textContent = 'Editar';
+    editar.setAttribute('aria-label', 'Editar ' + titulo + ' de ' + linha.nome + ', ' + tempo);
+    editar.addEventListener('click', () => abrirRegisto(tipo, 'Editar ' + titulo, linha));
+
+    const apagar = document.createElement('button');
+    apagar.type = 'button';
+    apagar.className = 'perigo';
+    apagar.textContent = 'Apagar';
+    apagar.setAttribute('aria-label', 'Apagar ' + titulo + ' de ' + linha.nome + ', ' + tempo);
+    apagar.addEventListener('click', () => abrirEliminacao(
+      'Apagar registo',
+      'Vais apagar este registo de ' + titulo + ' de ' + linha.nome + ' (' + tempo + '). Esta ação é permanente.',
+      'Apagar registo',
+      { tipo, acao: 'apagar', registo_id: linha.id },
+      'Registo apagado.'
+    ));
+
+    acoes.append(editar, apagar);
+    item.append(descricao, acoes);
     lista.append(item);
   }
-  if (!porFuncionario.size) {
+  if (!diarios.length) {
     const item = document.createElement('li');
     item.textContent = mensagemVazia;
     lista.append(item);
   }
 }
-
 const janelaEliminar = document.querySelector('#janela-eliminar');
 const formEliminar = document.querySelector('#form-eliminar');
 const cancelarEliminar = document.querySelector('#cancelar-eliminar');
 const erroEliminar = document.querySelector('#erro-eliminar');
-let funcionarioAEliminar;
+let eliminacao;
+
+function abrirEliminacao(titulo, aviso, botao, dados, sucesso, devolverFoco) {
+  eliminacao = { dados, sucesso, devolverFoco };
+  document.querySelector('#titulo-eliminar').textContent = titulo;
+  document.querySelector('#aviso-eliminar').textContent = aviso;
+  document.querySelector('#confirmar-eliminar').textContent = botao;
+  erroEliminar.textContent = '';
+  janelaEliminar.showModal();
+}
 
 cancelarEliminar.addEventListener('click', () => janelaEliminar.close());
 janelaEliminar.addEventListener('cancel', evento => {
@@ -100,12 +142,12 @@ formEliminar.addEventListener('submit', async evento => {
     await pedido('/api/assiduidade', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Assiduidade': '1' },
-      body: JSON.stringify({ tipo: 'eliminar_funcionario', colaborador_id: funcionarioAEliminar.id, confirmar: true })
+      body: JSON.stringify({ ...eliminacao.dados, confirmar: true })
     });
     janelaEliminar.close();
-    estado.textContent = 'Funcionário eliminado.';
+    estado.textContent = eliminacao.sucesso;
     await listar();
-    document.querySelector('.gestao-funcionarios summary').focus();
+    document.querySelector(eliminacao.devolverFoco ?? '#dia').focus();
   } catch (erro) {
     (janelaEliminar.open ? erroEliminar : estado).textContent = erro.message;
   } finally {
@@ -148,12 +190,14 @@ function mostrarFuncionarios(funcionarios) {
     eliminar.className = 'perigo';
     eliminar.textContent = 'Eliminar';
     eliminar.setAttribute('aria-label', 'Eliminar ' + funcionario.nome);
-    eliminar.addEventListener('click', () => {
-      funcionarioAEliminar = funcionario;
-      document.querySelector('#nome-eliminar').textContent = funcionario.nome;
-      erroEliminar.textContent = '';
-      janelaEliminar.showModal();
-    });
+    eliminar.addEventListener('click', () => abrirEliminacao(
+      'Eliminar funcionário',
+      'Vais eliminar ' + funcionario.nome + ' e todos os seus registos de faltas e horas extra. Esta ação é permanente.',
+      'Eliminar definitivamente',
+      { tipo: 'eliminar_funcionario', colaborador_id: funcionario.id },
+      'Funcionário eliminado.',
+      '.gestao-funcionarios summary'
+    ));
     acoes.append(botao, eliminar);
     item.append(nome, acoes);
     lista.append(item);
@@ -237,7 +281,8 @@ async function guardar(evento, preparar) {
 
 registo.addEventListener('submit', evento => guardar(evento, dados => ({
   tipo: dados.tipo,
-  colaborador_id: Number(dados.colaborador_id),
+  ...(registoEmEdicao && { acao: 'editar', registo_id: registoEmEdicao.id }),
+  colaborador_id: registoEmEdicao ? undefined : Number(dados.colaborador_id),
   data: dados.data,
   data_fim: dados.data_fim,
   minutos: dados.periodo === 'inteiro' ? null : Number(dados.horas) * 60 + Number(dados.minutos)

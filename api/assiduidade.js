@@ -67,7 +67,7 @@ module.exports = async function handler(req, res, env = process.env) {
         req.headers['content-type']?.split(';')[0] !== 'application/json') {
       return res.status(415).json({ erro: 'Pedido inválido.' });
     }
-    const { tipo, nome, colaborador_id, data, data_fim = data, minutos, ativo } = req.body || {};
+    const { tipo, nome, colaborador_id, data, data_fim = data, minutos, ativo, acao, registo_id } = req.body || {};
     if (tipo === 'colaborador') {
       if (typeof nome !== 'string' || !nome.trim() || nome.trim().length > 120) {
         return res.status(400).json({ erro: 'Indica um nome até 120 caracteres.' });
@@ -102,8 +102,31 @@ module.exports = async function handler(req, res, env = process.env) {
 
     const falta = tipo === 'falta';
     const diaInteiro = falta && minutos === null;
+    const duracaoValida = diaInteiro || (Number.isInteger(minutos) && minutos >= 1 && minutos <= 1440);
+    if (acao === 'editar' || acao === 'apagar') {
+      if ((!falta && tipo !== 'extra') || !Number.isInteger(registo_id) || registo_id < 1 || registo_id > 2147483647) {
+        return res.status(400).json({ erro: 'Seleciona um registo válido.' });
+      }
+      let alterados;
+      if (acao === 'apagar') {
+        if (req.body.confirmar !== true) return res.status(400).json({ erro: 'Confirma que queres apagar o registo.' });
+        alterados = falta
+          ? await sql`DELETE FROM public.faltas WHERE id = ${registo_id} RETURNING id`
+          : await sql`DELETE FROM public.horas_extra WHERE id = ${registo_id} RETURNING id`;
+      } else {
+        if (!dataValida(data) || !duracaoValida) {
+          return res.status(400).json({ erro: 'Verifica a data e a duração.' });
+        }
+        alterados = falta
+          ? await sql`UPDATE public.faltas SET data = ${data}, minutos = ${minutos} WHERE id = ${registo_id} RETURNING id`
+          : await sql`UPDATE public.horas_extra SET data = ${data}, minutos = ${minutos} WHERE id = ${registo_id} RETURNING id`;
+      }
+      if (!alterados.length) return res.status(404).json({ erro: 'O registo já não existe.' });
+      return res.status(200).json({ ok: true });
+    }
+
     if ((!falta && tipo !== 'extra') || !idValido || !dataValida(data) ||
-        (!diaInteiro && (!Number.isInteger(minutos) || minutos < 1 || minutos > 1440))) {
+        !duracaoValida) {
       return res.status(400).json({ erro: 'Verifica o funcionário, a data e a duração.' });
     }
     let inseridos;

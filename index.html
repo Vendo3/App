@@ -8,8 +8,8 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/icon-180.png">
-  <link rel="stylesheet" href="/assiduidade.css?v=8">
-  <script src="/assiduidade.js?v=7" defer></script>
+  <link rel="stylesheet" href="/assiduidade.css?v=9">
+  <script src="/assiduidade.js?v=8" defer></script>
 </head>
 <body>
   <header class="topo">
@@ -81,12 +81,12 @@
     <p id="estado" role="status" aria-live="polite"></p>
     <dialog id="janela-eliminar" aria-labelledby="titulo-eliminar" aria-describedby="aviso-eliminar">
       <h2 id="titulo-eliminar">Eliminar funcionário</h2>
-      <p id="aviso-eliminar">Vais eliminar <b id="nome-eliminar"></b> e todos os seus registos de faltas e horas extra. Esta ação é permanente.</p>
+      <p id="aviso-eliminar"></p>
       <p id="erro-eliminar" role="alert"></p>
       <form id="form-eliminar">
         <div class="botoes">
           <button type="button" class="secundario" id="cancelar-eliminar" autofocus>Cancelar</button>
-          <button type="submit" class="perigo">Eliminar definitivamente</button>
+          <button type="submit" class="perigo" id="confirmar-eliminar">Eliminar definitivamente</button>
         </div>
       </form>
     </dialog>
@@ -100,7 +100,8 @@
       <h2 id="titulo-registo"></h2>
       <form id="registo">
         <input type="hidden" name="tipo">
-        <label>Funcionário<select id="colaboradores" name="colaborador_id" required autofocus></select></label>
+        <p id="funcionario-registo" hidden></p>
+        <label id="campo-funcionario">Funcionário<select id="colaboradores" name="colaborador_id" required autofocus></select></label>
         <div class="linha">
           <label><span id="rotulo-data">Data</span><input type="date" name="data" required></label>
           <label id="campo-data-fim" hidden>Data de fim<input type="date" name="data_fim" disabled required></label>

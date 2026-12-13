@@ -83,3 +83,6 @@ legend { font-size: .9rem; font-weight: 700; margin-bottom: .35rem; padding: 0; 
 #erro-eliminar { color: #8d302a; }
 #erro-eliminar:empty { display: none; }
 .controlos-dia { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem; }
+.acoes-registo { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .45rem; }
+.acoes-registo button { font-size: .9rem; }
+#funcionario-registo { font-weight: 650; }
