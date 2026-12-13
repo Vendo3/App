@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "check": "node --check api/health.js && node --check api/assiduidade.js && node --check assiduidade.js && node --check server.js && node --check migrations/apply.js",
+    "check": "node --check api/health.js && node --check api/assiduidade.js && node --check assiduidade.js && node --check resumo-excel.js && node --check server.js && node --check migrations/apply.js",
     "dev": "node --env-file=.env.assiduidade.local server.js"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.2.2"
+    "@neondatabase/serverless": "^1.2.2",
+    "fflate": "0.8.4"
   }
 }

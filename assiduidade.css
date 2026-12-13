@@ -88,3 +88,8 @@ legend { font-size: .9rem; font-weight: 700; margin-bottom: .35rem; padding: 0; 
 #funcionario-registo { font-weight: 650; }
 .registo-diario summary { cursor: pointer; min-height: 44px; padding-block: .6rem; }
 .registo-diario .acoes-registo { margin-top: .2rem; padding-bottom: .35rem; }
+.mensal-funcionarios { margin-top: .85rem; }
+.mensal-funcionarios .cabecalho { flex-wrap: wrap; align-items: end; }
+.mensal-funcionarios h2 { margin-right: auto; }
+.mensal-funcionarios th { white-space: nowrap; }
+#estado-mensal { color: var(--muted); }

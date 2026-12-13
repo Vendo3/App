@@ -6,6 +6,8 @@ const assiduidade = require('./api/assiduidade');
 
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
+  ['/resumo-excel.js', ['resumo-excel.js', 'text/javascript']],
+  ['/fflate.js', ['node_modules/fflate/umd/index.js', 'text/javascript']],
   ['/assiduidade.css', ['assiduidade.css', 'text/css']],
   ['/assiduidade.js', ['assiduidade.js', 'text/javascript']],
   ['/manifest.webmanifest', ['manifest.webmanifest', 'application/manifest+json']],

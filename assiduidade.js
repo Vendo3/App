@@ -212,6 +212,61 @@ function mostrarFuncionarios(funcionarios) {
   }
 }
 
+const mesFuncionarios = document.querySelector('#mes-funcionarios');
+const exportarExcel = document.querySelector('#exportar-excel');
+const estadoMensal = document.querySelector('#estado-mensal');
+const tabelaMensal = document.querySelector('#linhas-mensais');
+let resumoMensal;
+let consultaMensal = 0;
+mesFuncionarios.value = hoje.slice(0, 7);
+
+async function atualizarResumoMensal() {
+  const consulta = ++consultaMensal;
+  const mes = mesFuncionarios.value;
+  exportarExcel.disabled = true;
+  resumoMensal = undefined;
+  tabelaMensal.replaceChildren();
+  if (!mes) {
+    estadoMensal.textContent = 'Escolhe o mês a consultar.';
+    return;
+  }
+  estadoMensal.textContent = 'A carregar o resumo mensal…';
+  try {
+    const { colaboradores, registos } = await pedido('/api/assiduidade?mes=' + encodeURIComponent(mes));
+    if (consulta !== consultaMensal) return;
+    const linhas = resumirFuncionarios(colaboradores, registos);
+    resumoMensal = { mes, linhas };
+    for (const pessoa of linhas) {
+      const row = tabelaMensal.insertRow();
+      for (const valor of [pessoa.nome, pessoa.dias, duracao(pessoa.falta), duracao(pessoa.extra)]) {
+        row.insertCell().textContent = valor;
+      }
+    }
+    estadoMensal.textContent = linhas.length ? '' : 'Sem funcionários para mostrar neste mês.';
+    exportarExcel.disabled = !linhas.length;
+  } catch (erro) {
+    if (consulta === consultaMensal) estadoMensal.textContent = erro.message;
+  }
+}
+
+mesFuncionarios.addEventListener('change', atualizarResumoMensal);
+exportarExcel.addEventListener('click', () => {
+  if (!resumoMensal) return;
+  try {
+    const ficheiro = new Blob([criarExcelResumo(resumoMensal.linhas)], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+    const url = URL.createObjectURL(ficheiro);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'assiduidade-' + resumoMensal.mes + '.xlsx';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch {
+    estadoMensal.textContent = 'Não foi possível gerar o ficheiro Excel.';
+  }
+});
+
 async function listar() {
   const consulta = ++consultaAtual;
   const parametros = new URLSearchParams({ periodo: periodo.value, dia: dia.value });
@@ -252,6 +307,7 @@ async function listar() {
   document.querySelector('#total-faltas').textContent =
     diasInteiros ? dias + (totais.falta ? ' + ' + duracao(totais.falta) : '') : duracao(totais.falta);
   document.querySelector('#total-extra').textContent = duracao(totais.extra);
+  void atualizarResumoMensal();
 }
 
 async function guardar(evento, preparar) {

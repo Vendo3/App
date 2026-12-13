@@ -8,8 +8,10 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/icon-180.png">
-  <link rel="stylesheet" href="/assiduidade.css?v=10">
-  <script src="/assiduidade.js?v=9" defer></script>
+  <link rel="stylesheet" href="/assiduidade.css?v=11">
+  <script src="/fflate.js" defer></script>
+  <script src="/resumo-excel.js" defer></script>
+  <script src="/assiduidade.js?v=10" defer></script>
 </head>
 <body>
   <header class="topo">
@@ -65,6 +67,18 @@
           <p>Horas extra <strong id="total-extra">0 h 0 min</strong></p>
         </div>
         <div class="scroll"><table><thead><tr><th>Data</th><th>Funcionário</th><th>Tipo</th><th>Duração</th></tr></thead><tbody id="registos"></tbody></table></div>
+      </section>
+      <section class="cartao mensal-funcionarios" aria-labelledby="titulo-mensal-funcionarios">
+        <div class="cabecalho">
+          <h2 id="titulo-mensal-funcionarios">Resumo mensal por funcionário</h2>
+          <label>Mês do resumo<input id="mes-funcionarios" type="month"></label>
+          <button type="button" class="primario" id="exportar-excel" disabled>Exportar para Excel</button>
+        </div>
+        <p id="estado-mensal" role="status"></p>
+        <div class="scroll"><table>
+          <thead><tr><th>Funcionário</th><th>Dias de falta</th><th>Horas de falta</th><th>Horas extra</th></tr></thead>
+          <tbody id="linhas-mensais"></tbody>
+        </table></div>
       </section>
       <section class="cartao funcionario" aria-labelledby="titulo-funcionario">
         <h2 id="titulo-funcionario">Funcionários</h2>
