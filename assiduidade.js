@@ -171,7 +171,9 @@ async function listar() {
   const { colaboradores, registos, intervalo } = await pedido('/api/assiduidade?' + parametros);
   if (consulta !== consultaAtual) return;
   const formatarData = data => data.split('-').reverse().join('/');
-  intervaloResumo.textContent = formatarData(intervalo.inicio) + ' a ' + formatarData(intervalo.fim);
+  intervaloResumo.textContent = intervalo.inicio === intervalo.fim
+    ? formatarData(intervalo.inicio)
+    : formatarData(intervalo.inicio) + ' a ' + formatarData(intervalo.fim);
   mostrarDia(document.querySelector('#faltas-dia'), registos, 'falta', 'Sem faltas registadas.');
   mostrarDia(document.querySelector('#extras-dia'), registos, 'extra', 'Sem horas extra registadas.');
   mostrarFuncionarios(colaboradores);
@@ -250,6 +252,12 @@ function atualizarLista() {
 dia.addEventListener('change', () => {
   if (!dia.value) dia.value = hoje;
   registo.elements.data.value = dia.value;
+  atualizarLista();
+});
+
+document.querySelector('#ver-hoje').addEventListener('click', () => {
+  dia.value = portugal.format(new Date());
+  periodo.value = 'diario';
   atualizarLista();
 });
 

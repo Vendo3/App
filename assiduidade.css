@@ -82,3 +82,4 @@ legend { font-size: .9rem; font-weight: 700; margin-bottom: .35rem; padding: 0; 
 #janela-eliminar form { margin-top: 1rem; }
 #erro-eliminar { color: #8d302a; }
 #erro-eliminar:empty { display: none; }
+.controlos-dia { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem; }

@@ -10,7 +10,9 @@ function dataValida(data) {
 function intervaloResumo(query) {
   const periodo = query.periodo ?? 'mensal';
   const data = query.dia ?? (typeof query.mes === 'string' ? query.mes + '-01' : undefined);
-  if (!dataValida(data) || !['semanal', 'mensal', 'anual'].includes(periodo)) return null;
+  if (!dataValida(data) || !['diario', 'semanal', 'mensal', 'anual'].includes(periodo)) return null;
+
+  if (periodo === 'diario') return { inicio: data, fim: data };
 
   const inicio = new Date(data);
   if (periodo === 'semanal') inicio.setUTCDate(inicio.getUTCDate() - (inicio.getUTCDay() + 6) % 7);

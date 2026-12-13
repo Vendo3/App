@@ -8,8 +8,8 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/icon-180.png">
-  <link rel="stylesheet" href="/assiduidade.css?v=7">
-  <script src="/assiduidade.js?v=6" defer></script>
+  <link rel="stylesheet" href="/assiduidade.css?v=8">
+  <script src="/assiduidade.js?v=7" defer></script>
 </head>
 <body>
   <header class="topo">
@@ -30,7 +30,10 @@
       <section class="diario" aria-labelledby="titulo-dia">
         <div class="cabecalho">
           <h1 id="titulo-dia">Resumo do dia</h1>
-          <label>Dia a consultar<input id="dia" type="date" required></label>
+          <div class="controlos-dia">
+            <label>Dia a consultar<input id="dia" type="date" required></label>
+            <button type="button" class="secundario" id="ver-hoje">Hoje</button>
+          </div>
         </div>
         <div class="linha">
           <article class="cartao categoria faltas">
@@ -51,8 +54,9 @@
         <div class="cabecalho">
           <div><h2 id="titulo-mes">Resumo por período</h2><p id="intervalo-resumo" aria-live="polite"></p></div>
           <label>Período<select id="periodo-resumo">
+            <option value="diario" selected>Diário</option>
             <option value="semanal">Semanal</option>
-            <option value="mensal" selected>Mensal</option>
+            <option value="mensal">Mensal</option>
             <option value="anual">Anual</option>
           </select></label>
         </div>
