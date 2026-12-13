@@ -93,3 +93,5 @@ legend { font-size: .9rem; font-weight: 700; margin-bottom: .35rem; padding: 0; 
 .mensal-funcionarios h2 { margin-right: auto; }
 .mensal-funcionarios th { white-space: nowrap; }
 #estado-mensal { color: var(--muted); }
+.acoes-exportacao { display: flex; justify-content: flex-end; margin-bottom: .65rem; }
+.acoes-exportacao button { min-height: 36px; padding: .3rem .6rem; font-size: .85rem; }
