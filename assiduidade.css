@@ -115,3 +115,8 @@ legend { font-size: .9rem; font-weight: 700; margin-bottom: .35rem; padding: 0; 
 #form-sumario textarea { width: 100%; font: inherit; color: inherit; border: 1px solid #aebdd0; border-radius: 9px; padding: .65rem .75rem; resize: vertical; }
 #form-sumario button { justify-self: start; }
 #estado-sumario { margin-top: .75rem; color: var(--muted); }
+.navegacao-dia { align-self: start; }
+.navegacao-dia:has(input:disabled) .seta-dia { opacity: .55; cursor: default; }
+@media (max-width: 460px) {
+  #registo .linha:has(.navegacao-dia) { grid-template-columns: 1fr; }
+}

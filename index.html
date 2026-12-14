@@ -8,10 +8,10 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/icon-180.png">
-  <link rel="stylesheet" href="/assiduidade.css?v=17">
+  <link rel="stylesheet" href="/assiduidade.css?v=18">
   <script src="/fflate.js" defer></script>
   <script src="/resumo-excel.js" defer></script>
-  <script src="/assiduidade.js?v=14" defer></script>
+  <script src="/assiduidade.js?v=15" defer></script>
 </head>
 <body>
   <header class="topo">
@@ -58,9 +58,9 @@
             <div class="controlos-dia">
               <div class="navegacao-dia">
                 <label for="dia">Dia a consultar</label>
-                <button type="button" class="secundario seta-dia" data-passo-dia="-1" aria-label="Dia anterior">←</button>
+                <button type="button" class="secundario seta-dia" data-passo-data="-1" aria-controls="dia" aria-label="Dia anterior">←</button>
                 <input id="dia" type="date" required>
-                <button type="button" class="secundario seta-dia" data-passo-dia="1" aria-label="Dia seguinte">→</button>
+                <button type="button" class="secundario seta-dia" data-passo-data="1" aria-controls="dia" aria-label="Dia seguinte">→</button>
               </div>
               <button type="button" class="secundario" id="ver-hoje">Hoje</button>
             </div>
@@ -97,7 +97,12 @@
         <section class="cartao mensal" aria-labelledby="titulo-mes">
           <div class="cabecalho">
             <div><h2 id="titulo-mes">Resumo por período</h2><p id="intervalo-resumo" aria-live="polite"></p></div>
-            <label>Data de referência<input id="dia-relatorio" type="date" required></label>
+            <div class="navegacao-dia">
+              <label for="dia-relatorio">Data de referência</label>
+              <button type="button" class="secundario seta-dia" data-passo-data="-1" aria-controls="dia-relatorio" aria-label="Dia anterior">←</button>
+              <input id="dia-relatorio" type="date" required>
+              <button type="button" class="secundario seta-dia" data-passo-data="1" aria-controls="dia-relatorio" aria-label="Dia seguinte">→</button>
+            </div>
             <label>Período<select id="periodo-resumo">
               <option value="diario" selected>Diário</option>
               <option value="semanal">Semanal</option>
@@ -117,7 +122,12 @@
           </div>
           <div class="cabecalho">
             <h2 id="titulo-mensal-funcionarios">Resumo mensal por funcionário</h2>
-            <label>Mês do resumo<input id="mes-funcionarios" type="month"></label>
+            <div class="navegacao-dia">
+              <label for="mes-funcionarios">Mês do resumo</label>
+              <button type="button" class="secundario seta-dia" data-passo-data="-1" aria-controls="mes-funcionarios" aria-label="Mês anterior">←</button>
+              <input id="mes-funcionarios" type="month">
+              <button type="button" class="secundario seta-dia" data-passo-data="1" aria-controls="mes-funcionarios" aria-label="Mês seguinte">→</button>
+            </div>
           </div>
           <p id="estado-mensal" role="status"></p>
           <div class="scroll"><table>
@@ -129,7 +139,12 @@
       <section id="area-fecho" aria-labelledby="titulo-fecho" hidden>
         <div class="cabecalho cabecalho-fecho">
           <h1 id="titulo-fecho" tabindex="-1">Fecho do mês</h1>
-          <label>Mês a fechar<input id="mes-fecho" type="month"></label>
+          <div class="navegacao-dia">
+            <label for="mes-fecho">Mês a fechar</label>
+            <button type="button" class="secundario seta-dia" data-passo-data="-1" aria-controls="mes-fecho" aria-label="Mês anterior">←</button>
+            <input id="mes-fecho" type="month">
+            <button type="button" class="secundario seta-dia" data-passo-data="1" aria-controls="mes-fecho" aria-label="Mês seguinte">→</button>
+          </div>
         </div>
         <p id="estado-fecho" role="status"></p>
         <section class="cartao" aria-labelledby="titulo-pendencias">
@@ -144,7 +159,12 @@
       <section id="area-sumario" class="cartao" aria-labelledby="titulo-sumario" hidden>
         <div class="cabecalho cabecalho-sumario">
           <h1 id="titulo-sumario" tabindex="-1">Sumário do dia</h1>
-          <label>Data do sumário<input id="data-sumario" type="date" required></label>
+          <div class="navegacao-dia">
+            <label for="data-sumario">Data do sumário</label>
+            <button type="button" class="secundario seta-dia" data-passo-data="-1" aria-controls="data-sumario" aria-label="Dia anterior">←</button>
+            <input id="data-sumario" type="date" required>
+            <button type="button" class="secundario seta-dia" data-passo-data="1" aria-controls="data-sumario" aria-label="Dia seguinte">→</button>
+          </div>
         </div>
         <form id="form-sumario">
           <label>O que vou fazer<textarea name="planeado" maxlength="1000" rows="4"></textarea></label>
@@ -179,8 +199,18 @@
         <p id="funcionario-registo" hidden></p>
         <label id="campo-funcionario">Funcionário<select id="colaboradores" name="colaborador_id" required autofocus></select></label>
         <div class="linha">
-          <label><span id="rotulo-data">Data</span><input type="date" name="data" required></label>
-          <label id="campo-data-fim" hidden>Data de fim<input type="date" name="data_fim" disabled required></label>
+          <div class="navegacao-dia">
+            <label for="data-registo"><span id="rotulo-data">Data</span></label>
+            <button type="button" class="secundario seta-dia" data-passo-data="-1" aria-controls="data-registo" aria-label="Dia anterior">←</button>
+            <input id="data-registo" type="date" name="data" required>
+            <button type="button" class="secundario seta-dia" data-passo-data="1" aria-controls="data-registo" aria-label="Dia seguinte">→</button>
+          </div>
+          <div class="navegacao-dia" id="campo-data-fim" hidden>
+            <label for="data-fim-registo">Data de fim</label>
+            <button type="button" class="secundario seta-dia" data-passo-data="-1" aria-controls="data-fim-registo" aria-label="Dia anterior">←</button>
+            <input id="data-fim-registo" type="date" name="data_fim" disabled required>
+            <button type="button" class="secundario seta-dia" data-passo-data="1" aria-controls="data-fim-registo" aria-label="Dia seguinte">→</button>
+          </div>
         </div>
         <label id="campo-periodo" hidden>Tipo de falta
           <select name="periodo" disabled>

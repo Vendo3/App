@@ -354,16 +354,27 @@ function atualizarLista() {
   listar().catch(erro => { estado.textContent = erro.message; });
 }
 
-for (const seta of document.querySelectorAll('[data-passo-dia]')) {
-  seta.addEventListener('click', () => {
-    const data = dia.valueAsDate ?? new Date(portugal.format(new Date()));
-    data.setUTCDate(data.getUTCDate() + Number(seta.dataset.passoDia));
-    if (data.getUTCFullYear() < 1000 || data.getUTCFullYear() > 9999) return;
-    dia.valueAsDate = data;
-    dia.dispatchEvent(new Event('change'));
-  });
+function mudarData(campo, passo) {
+  if (campo.disabled) return;
+  const mensal = campo.type === 'month';
+  const data = new Date(campo.valueAsDate ?? portugal.format(new Date()));
+  if (mensal) {
+    data.setUTCDate(1);
+    data.setUTCMonth(data.getUTCMonth() + passo);
+  } else {
+    data.setUTCDate(data.getUTCDate() + passo);
+  }
+  if (data.getUTCFullYear() < 1000 || data.getUTCFullYear() > 9999) return;
+  const valor = data.toISOString().slice(0, mensal ? 7 : 10);
+  if ((campo.min && valor < campo.min) || (campo.max && valor > campo.max)) return;
+  campo.valueAsDate = data;
+  campo.dispatchEvent(new Event('change'));
 }
 
+for (const seta of document.querySelectorAll('[data-passo-data]')) {
+  const campo = document.getElementById(seta.getAttribute('aria-controls'));
+  seta.addEventListener('click', () => mudarData(campo, Number(seta.dataset.passoData)));
+}
 dia.addEventListener('change', () => {
   if (!dia.value) dia.value = hoje;
   registo.elements.data.value = dia.value;
