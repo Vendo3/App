@@ -48,11 +48,11 @@ module.exports = async function handler(req, res, env = process.env) {
       if (!intervalo) return res.status(400).json({ erro: 'Indica uma data e um período válidos.' });
       const [colaboradores, registos] = await sql.transaction([
         sql`SELECT id, nome, ativo FROM public.colaboradores ORDER BY nome, id`,
-        sql`SELECT r.id, r.tipo, r.data::text, r.minutos, r.colaborador_id, c.nome
+        sql`SELECT r.id, r.tipo, r.data::text, r.minutos, r.colaborador_id, r.revisto, c.nome
             FROM (
-              SELECT id, 'falta' AS tipo, data, minutos, colaborador_id FROM public.faltas
+              SELECT id, 'falta' AS tipo, data, minutos, colaborador_id, revisto FROM public.faltas
               UNION ALL
-              SELECT id, 'extra', data, minutos, colaborador_id FROM public.horas_extra
+              SELECT id, 'extra', data, minutos, colaborador_id, revisto FROM public.horas_extra
             ) r JOIN public.colaboradores c ON c.id = r.colaborador_id
             WHERE r.data BETWEEN ${intervalo.inicio}::date AND ${intervalo.fim}::date
             ORDER BY r.data DESC, r.tipo, r.id DESC`
@@ -67,7 +67,7 @@ module.exports = async function handler(req, res, env = process.env) {
         req.headers['content-type']?.split(';')[0] !== 'application/json') {
       return res.status(415).json({ erro: 'Pedido inválido.' });
     }
-    const { tipo, nome, colaborador_id, data, data_fim = data, minutos, ativo, acao, registo_id } = req.body || {};
+    const { tipo, nome, colaborador_id, data, data_fim = data, minutos, ativo, acao, registo_id, revisto } = req.body || {};
     if (tipo === 'colaborador') {
       if (typeof nome !== 'string' || !nome.trim() || nome.trim().length > 120) {
         return res.status(400).json({ erro: 'Indica um nome até 120 caracteres.' });
@@ -103,6 +103,20 @@ module.exports = async function handler(req, res, env = process.env) {
     const falta = tipo === 'falta';
     const diaInteiro = falta && minutos === null;
     const duracaoValida = diaInteiro || (Number.isInteger(minutos) && minutos >= 1 && minutos <= 1440);
+    if (acao === 'rever') {
+      if ((!falta && tipo !== 'extra') || !Number.isInteger(registo_id) || registo_id < 1 ||
+          registo_id > 2147483647 || !dataValida(data) || !duracaoValida || typeof revisto !== 'boolean') {
+        return res.status(400).json({ erro: 'Seleciona um registo válido.' });
+      }
+      const alterados = falta
+        ? await sql`UPDATE public.faltas SET revisto = ${revisto}
+            WHERE id = ${registo_id} AND data = ${data}::date AND minutos IS NOT DISTINCT FROM ${minutos}::integer RETURNING id`
+        : await sql`UPDATE public.horas_extra SET revisto = ${revisto}
+            WHERE id = ${registo_id} AND data = ${data}::date AND minutos = ${minutos}::integer RETURNING id`;
+      if (!alterados.length) return res.status(409).json({ erro: 'O registo mudou. Atualiza o fecho e volta a verificar.' });
+      return res.status(200).json({ ok: true });
+    }
+
     if (acao === 'editar' || acao === 'apagar') {
       if ((!falta && tipo !== 'extra') || !Number.isInteger(registo_id) || registo_id < 1 || registo_id > 2147483647) {
         return res.status(400).json({ erro: 'Seleciona um registo válido.' });
@@ -118,8 +132,8 @@ module.exports = async function handler(req, res, env = process.env) {
           return res.status(400).json({ erro: 'Verifica a data e a duração.' });
         }
         alterados = falta
-          ? await sql`UPDATE public.faltas SET data = ${data}, minutos = ${minutos} WHERE id = ${registo_id} RETURNING id`
-          : await sql`UPDATE public.horas_extra SET data = ${data}, minutos = ${minutos} WHERE id = ${registo_id} RETURNING id`;
+          ? await sql`UPDATE public.faltas SET data = ${data}, minutos = ${minutos}, revisto = false WHERE id = ${registo_id} RETURNING id`
+          : await sql`UPDATE public.horas_extra SET data = ${data}, minutos = ${minutos}, revisto = false WHERE id = ${registo_id} RETURNING id`;
       }
       if (!alterados.length) return res.status(404).json({ erro: 'O registo já não existe.' });
       return res.status(200).json({ ok: true });

@@ -8,10 +8,10 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/icon-180.png">
-  <link rel="stylesheet" href="/assiduidade.css?v=15">
+  <link rel="stylesheet" href="/assiduidade.css?v=16">
   <script src="/fflate.js" defer></script>
   <script src="/resumo-excel.js" defer></script>
-  <script src="/assiduidade.js?v=12" defer></script>
+  <script src="/assiduidade.js?v=13" defer></script>
 </head>
 <body>
   <header class="topo">
@@ -33,12 +33,19 @@
         <h1 id="titulo-menu" tabindex="-1">Menu inicial</h1>
         <div class="linha modulos">
           <button type="button" class="cartao modulo" data-area="area-assiduidade">
-            <strong>Faltas e horas extra</strong>
+            <strong>Faltas e horas Extra</strong>
             <span>Registar ocorrências e gerir funcionários</span>
           </button>
           <button type="button" class="cartao modulo" data-area="area-relatorios">
             <strong>Relatórios</strong>
-            <span>Consultar o fecho mensal e exportar para Excel</span>
+            <span>Consultar resumos e exportar para Excel</span>
+          </button>
+          <button type="button" class="cartao modulo" data-area="area-fecho">
+            <strong>Fecho do mês</strong>
+            <span>Rever faltas e aprovar horas extra</span>
+          </button>
+          <button type="button" class="cartao modulo" data-area="area-teste">
+            <strong>Teste</strong>
           </button>
         </div>
       </section>
@@ -46,7 +53,7 @@
       <div id="area-assiduidade" hidden>
         <section class="diario" aria-labelledby="titulo-dia">
           <div class="cabecalho">
-            <h1 id="titulo-dia" tabindex="-1">Resumo do dia</h1>
+            <h1 id="titulo-dia" tabindex="-1">Faltas e horas Extra</h1>
             <div class="controlos-dia">
               <div class="navegacao-dia">
                 <label for="dia">Dia a consultar</label>
@@ -72,22 +79,6 @@
           <button type="button" class="acao faltas" data-tipo="falta"><span aria-hidden="true">+</span> Registar falta</button>
           <button type="button" class="acao extra" data-tipo="extra"><span aria-hidden="true">+</span> Registar horas extra</button>
         </div>
-        <section class="cartao mensal" aria-labelledby="titulo-mes">
-          <div class="cabecalho">
-            <div><h2 id="titulo-mes">Resumo por período</h2><p id="intervalo-resumo" aria-live="polite"></p></div>
-            <label>Período<select id="periodo-resumo">
-              <option value="diario" selected>Diário</option>
-              <option value="semanal">Semanal</option>
-              <option value="mensal">Mensal</option>
-              <option value="anual">Anual</option>
-            </select></label>
-          </div>
-          <div class="linha totais">
-            <p>Faltas <strong id="total-faltas">0 h 0 min</strong></p>
-            <p>Horas extra <strong id="total-extra">0 h 0 min</strong></p>
-          </div>
-          <div class="scroll"><table><thead><tr><th>Data</th><th>Funcionário</th><th>Tipo</th><th>Duração</th></tr></thead><tbody id="registos"></tbody></table></div>
-        </section>
         <section class="cartao funcionario" aria-labelledby="titulo-funcionario">
           <h2 id="titulo-funcionario">Funcionários</h2>
           <form id="colaborador">
@@ -102,6 +93,23 @@
       </div>
       <section id="area-relatorios" aria-labelledby="titulo-relatorios" hidden>
         <h1 id="titulo-relatorios" tabindex="-1">Relatórios</h1>
+        <section class="cartao mensal" aria-labelledby="titulo-mes">
+          <div class="cabecalho">
+            <div><h2 id="titulo-mes">Resumo por período</h2><p id="intervalo-resumo" aria-live="polite"></p></div>
+            <label>Data de referência<input id="dia-relatorio" type="date" required></label>
+            <label>Período<select id="periodo-resumo">
+              <option value="diario" selected>Diário</option>
+              <option value="semanal">Semanal</option>
+              <option value="mensal">Mensal</option>
+              <option value="anual">Anual</option>
+            </select></label>
+          </div>
+          <div class="linha totais">
+            <p>Faltas <strong id="total-faltas">0 h 0 min</strong></p>
+            <p>Horas extra <strong id="total-extra">0 h 0 min</strong></p>
+          </div>
+          <div class="scroll"><table><thead><tr><th>Data</th><th>Funcionário</th><th>Tipo</th><th>Duração</th></tr></thead><tbody id="registos"></tbody></table></div>
+        </section>
         <section class="cartao mensal-funcionarios" aria-labelledby="titulo-mensal-funcionarios">
           <div class="acoes-exportacao">
             <button type="button" class="secundario" id="exportar-excel" disabled>Exportar para Excel</button>
@@ -116,6 +124,25 @@
             <tbody id="linhas-mensais"></tbody>
           </table></div>
         </section>
+      </section>
+      <section id="area-fecho" aria-labelledby="titulo-fecho" hidden>
+        <div class="cabecalho cabecalho-fecho">
+          <h1 id="titulo-fecho" tabindex="-1">Fecho do mês</h1>
+          <label>Mês a fechar<input id="mes-fecho" type="month"></label>
+        </div>
+        <p id="estado-fecho" role="status"></p>
+        <section class="cartao" aria-labelledby="titulo-pendencias">
+          <h2 id="titulo-pendencias">Registos do mês</h2>
+          <div class="scroll"><table>
+            <thead><tr><th>Data</th><th>Funcionário</th><th>Tipo</th><th>Duração</th><th>Revisão</th></tr></thead>
+            <tbody id="linhas-fecho"></tbody>
+          </table></div>
+          <button type="button" class="secundario" id="relatorio-do-fecho">Ir para exportação Excel</button>
+        </section>
+      </section>
+      <section id="area-teste" class="cartao" aria-labelledby="titulo-teste" hidden>
+        <h1 id="titulo-teste" tabindex="-1">Teste</h1>
+        <p>Área reservada para experimentar novas funcionalidades.</p>
       </section>
     </div>
     <p id="estado" role="status" aria-live="polite"></p>

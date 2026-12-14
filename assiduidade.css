@@ -106,3 +106,9 @@ legend { font-size: .9rem; font-weight: 700; margin-bottom: .35rem; padding: 0; 
 @media (max-width: 540px) {
   .modulos { grid-template-columns: 1fr; }
 }
+#area-relatorios > h1 { margin-bottom: 1rem; }
+#area-relatorios .mensal .cabecalho, .cabecalho-fecho { flex-wrap: wrap; }
+#estado-fecho { margin-bottom: .85rem; color: var(--muted); }
+#linhas-fecho td:last-child span { display: block; margin-bottom: .3rem; }
+#relatorio-do-fecho { margin-top: 1rem; }
+#area-teste p { margin-top: .75rem; }

@@ -2,6 +2,7 @@ const periodo = document.querySelector('#periodo-resumo');
 const intervaloResumo = document.querySelector('#intervalo-resumo');
 let consultaAtual = 0;
 const dia = document.querySelector('#dia');
+const diaRelatorio = document.querySelector('#dia-relatorio');
 const registo = document.querySelector('#registo');
 const estado = document.querySelector('#estado');
 const janela = document.querySelector('#janela-registo');
@@ -268,6 +269,7 @@ exportarExcel.addEventListener('click', () => {
 });
 
 async function listar() {
+  diaRelatorio.value = dia.value;
   const consulta = ++consultaAtual;
   const parametros = new URLSearchParams({ periodo: periodo.value, dia: dia.value });
   const { colaboradores, registos, intervalo } = await pedido('/api/assiduidade?' + parametros);
@@ -374,22 +376,101 @@ document.querySelector('#ver-hoje').addEventListener('click', () => {
   atualizarLista();
 });
 
+diaRelatorio.addEventListener('change', () => {
+  if (diaRelatorio.value) dia.value = diaRelatorio.value;
+  atualizarLista();
+});
+
 periodo.addEventListener('change', atualizarLista);
 const menuInicial = document.querySelector('#menu-inicial');
 const voltarMenu = document.querySelector('#voltar-menu');
 let areaAberta;
 
-for (const modulo of menuInicial.querySelectorAll('[data-area]')) {
-  modulo.addEventListener('click', () => {
-    areaAberta = document.getElementById(modulo.dataset.area);
-    menuInicial.hidden = true;
-    areaAberta.hidden = false;
-    voltarMenu.hidden = false;
-    areaAberta.querySelector('h1').focus();
-    if (areaAberta.id === 'area-relatorios') void atualizarResumoMensal();
-  });
+const mesFecho = document.querySelector('#mes-fecho');
+const estadoFecho = document.querySelector('#estado-fecho');
+const linhasFecho = document.querySelector('#linhas-fecho');
+const relatorioDoFecho = document.querySelector('#relatorio-do-fecho');
+let consultaFecho = 0;
+mesFecho.value = hoje.slice(0, 7);
+
+async function atualizarFecho() {
+  const consulta = ++consultaFecho;
+  const mes = mesFecho.value;
+  relatorioDoFecho.disabled = true;
+  linhasFecho.replaceChildren();
+  estadoFecho.textContent = mes ? 'A carregar os registos…' : 'Escolhe o mês a fechar.';
+  if (!mes) return;
+  try {
+    const { registos } = await pedido('/api/assiduidade?mes=' + encodeURIComponent(mes));
+    if (consulta !== consultaFecho) return;
+    const pendentes = registos.filter(linha => !linha.revisto);
+    const faltas = pendentes.filter(linha => linha.tipo === 'falta').length;
+    const extras = pendentes.length - faltas;
+    estadoFecho.textContent = !registos.length ? 'Sem registos para rever neste mês.' : pendentes.length
+      ? 'Faltas por rever: ' + faltas + ' · Horas extra por aprovar: ' + extras
+      : 'Todos os registos do mês foram revistos ou aprovados.';
+    for (const linha of [...pendentes, ...registos.filter(registo => registo.revisto)]) {
+      const row = linhasFecho.insertRow();
+      const falta = linha.tipo === 'falta';
+      for (const valor of [linha.data.split('-').reverse().join('/'), linha.nome,
+        falta ? 'Falta' : 'Horas extra', linha.minutos === null ? 'Dia inteiro' : duracao(linha.minutos)]) {
+        row.insertCell().textContent = valor;
+      }
+      const acoes = row.insertCell();
+      const estadoRegisto = document.createElement('span');
+      estadoRegisto.textContent = linha.revisto ? (falta ? 'Revista' : 'Aprovadas') : 'Pendente';
+      const botao = document.createElement('button');
+      botao.type = 'button';
+      botao.className = 'secundario';
+      botao.textContent = linha.revisto ? 'Reabrir revisão' : (falta ? 'Marcar como revista' : 'Aprovar');
+      botao.addEventListener('click', async () => {
+        botao.disabled = true;
+        try {
+          await pedido('/api/assiduidade', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Assiduidade': '1' },
+            body: JSON.stringify({ acao: 'rever', tipo: linha.tipo, registo_id: linha.id,
+              data: linha.data, minutos: linha.minutos, revisto: !linha.revisto })
+          });
+          await atualizarFecho();
+        } catch (erro) {
+          if (consulta === consultaFecho) estadoFecho.textContent = erro.message;
+        } finally {
+          botao.disabled = false;
+        }
+      });
+      acoes.append(estadoRegisto, botao);
+    }
+    relatorioDoFecho.disabled = false;
+  } catch (erro) {
+    if (consulta === consultaFecho) estadoFecho.textContent = erro.message;
+  }
 }
 
+function abrirArea(id) {
+  if (areaAberta) areaAberta.hidden = true;
+  areaAberta = document.getElementById(id);
+  menuInicial.hidden = true;
+  areaAberta.hidden = false;
+  voltarMenu.hidden = false;
+  areaAberta.querySelector('h1').focus();
+  if (id === 'area-relatorios') {
+    void atualizarResumoMensal();
+    atualizarLista();
+  }
+  if (id === 'area-fecho') void atualizarFecho();
+}
+
+for (const modulo of menuInicial.querySelectorAll('[data-area]')) {
+  modulo.addEventListener('click', () => abrirArea(modulo.dataset.area));
+}
+
+mesFecho.addEventListener('change', atualizarFecho);
+relatorioDoFecho.addEventListener('click', () => {
+  mesFuncionarios.value = mesFecho.value;
+  abrirArea('area-relatorios');
+  document.querySelector('#titulo-mensal-funcionarios').scrollIntoView({ block: 'start' });
+});
 voltarMenu.addEventListener('click', () => {
   areaAberta.hidden = true;
   areaAberta = undefined;
