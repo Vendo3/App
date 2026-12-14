@@ -353,6 +353,16 @@ function atualizarLista() {
   listar().catch(erro => { estado.textContent = erro.message; });
 }
 
+for (const seta of document.querySelectorAll('[data-passo-dia]')) {
+  seta.addEventListener('click', () => {
+    const data = dia.valueAsDate ?? new Date(portugal.format(new Date()));
+    data.setUTCDate(data.getUTCDate() + Number(seta.dataset.passoDia));
+    if (data.getUTCFullYear() < 1000 || data.getUTCFullYear() > 9999) return;
+    dia.valueAsDate = data;
+    dia.dispatchEvent(new Event('change'));
+  });
+}
+
 dia.addEventListener('change', () => {
   if (!dia.value) dia.value = hoje;
   registo.elements.data.value = dia.value;

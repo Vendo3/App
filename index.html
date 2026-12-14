@@ -8,10 +8,10 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/icon-180.png">
-  <link rel="stylesheet" href="/assiduidade.css?v=13">
+  <link rel="stylesheet" href="/assiduidade.css?v=14">
   <script src="/fflate.js" defer></script>
   <script src="/resumo-excel.js" defer></script>
-  <script src="/assiduidade.js?v=10" defer></script>
+  <script src="/assiduidade.js?v=11" defer></script>
 </head>
 <body>
   <header class="topo">
@@ -33,7 +33,12 @@
         <div class="cabecalho">
           <h1 id="titulo-dia">Resumo do dia</h1>
           <div class="controlos-dia">
-            <label>Dia a consultar<input id="dia" type="date" required></label>
+            <div class="navegacao-dia">
+              <label for="dia">Dia a consultar</label>
+              <button type="button" class="secundario seta-dia" data-passo-dia="-1" aria-label="Dia anterior">←</button>
+              <input id="dia" type="date" required>
+              <button type="button" class="secundario seta-dia" data-passo-dia="1" aria-label="Dia seguinte">→</button>
+            </div>
             <button type="button" class="secundario" id="ver-hoje">Hoje</button>
           </div>
         </div>
