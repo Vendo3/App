@@ -8,10 +8,10 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/icon-180.png">
-  <link rel="stylesheet" href="/assiduidade.css?v=14">
+  <link rel="stylesheet" href="/assiduidade.css?v=15">
   <script src="/fflate.js" defer></script>
   <script src="/resumo-excel.js" defer></script>
-  <script src="/assiduidade.js?v=11" defer></script>
+  <script src="/assiduidade.js?v=12" defer></script>
 </head>
 <body>
   <header class="topo">
@@ -29,74 +29,93 @@
       </form>
     </section>
     <div id="painel" hidden>
-      <section class="diario" aria-labelledby="titulo-dia">
-        <div class="cabecalho">
-          <h1 id="titulo-dia">Resumo do dia</h1>
-          <div class="controlos-dia">
-            <div class="navegacao-dia">
-              <label for="dia">Dia a consultar</label>
-              <button type="button" class="secundario seta-dia" data-passo-dia="-1" aria-label="Dia anterior">←</button>
-              <input id="dia" type="date" required>
-              <button type="button" class="secundario seta-dia" data-passo-dia="1" aria-label="Dia seguinte">→</button>
+      <section id="menu-inicial" aria-labelledby="titulo-menu">
+        <h1 id="titulo-menu" tabindex="-1">Menu inicial</h1>
+        <div class="linha modulos">
+          <button type="button" class="cartao modulo" data-area="area-assiduidade">
+            <strong>Faltas e horas extra</strong>
+            <span>Registar ocorrências e gerir funcionários</span>
+          </button>
+          <button type="button" class="cartao modulo" data-area="area-relatorios">
+            <strong>Relatórios</strong>
+            <span>Consultar o fecho mensal e exportar para Excel</span>
+          </button>
+        </div>
+      </section>
+      <button type="button" class="secundario voltar-menu" id="voltar-menu" hidden>← Voltar ao menu</button>
+      <div id="area-assiduidade" hidden>
+        <section class="diario" aria-labelledby="titulo-dia">
+          <div class="cabecalho">
+            <h1 id="titulo-dia" tabindex="-1">Resumo do dia</h1>
+            <div class="controlos-dia">
+              <div class="navegacao-dia">
+                <label for="dia">Dia a consultar</label>
+                <button type="button" class="secundario seta-dia" data-passo-dia="-1" aria-label="Dia anterior">←</button>
+                <input id="dia" type="date" required>
+                <button type="button" class="secundario seta-dia" data-passo-dia="1" aria-label="Dia seguinte">→</button>
+              </div>
+              <button type="button" class="secundario" id="ver-hoje">Hoje</button>
             </div>
-            <button type="button" class="secundario" id="ver-hoje">Hoje</button>
           </div>
+          <div class="linha">
+            <article class="cartao categoria faltas">
+              <h2>Quem faltou</h2>
+              <ul id="faltas-dia"></ul>
+            </article>
+            <article class="cartao categoria extra">
+              <h2>Quem fez horas extra</h2>
+              <ul id="extras-dia"></ul>
+            </article>
+          </div>
+        </section>
+        <div class="linha acoes">
+          <button type="button" class="acao faltas" data-tipo="falta"><span aria-hidden="true">+</span> Registar falta</button>
+          <button type="button" class="acao extra" data-tipo="extra"><span aria-hidden="true">+</span> Registar horas extra</button>
         </div>
-        <div class="linha">
-          <article class="cartao categoria faltas">
-            <h2>Quem faltou</h2>
-            <ul id="faltas-dia"></ul>
-          </article>
-          <article class="cartao categoria extra">
-            <h2>Quem fez horas extra</h2>
-            <ul id="extras-dia"></ul>
-          </article>
-        </div>
-      </section>
-      <div class="linha acoes">
-        <button type="button" class="acao faltas" data-tipo="falta"><span aria-hidden="true">+</span> Registar falta</button>
-        <button type="button" class="acao extra" data-tipo="extra"><span aria-hidden="true">+</span> Registar horas extra</button>
+        <section class="cartao mensal" aria-labelledby="titulo-mes">
+          <div class="cabecalho">
+            <div><h2 id="titulo-mes">Resumo por período</h2><p id="intervalo-resumo" aria-live="polite"></p></div>
+            <label>Período<select id="periodo-resumo">
+              <option value="diario" selected>Diário</option>
+              <option value="semanal">Semanal</option>
+              <option value="mensal">Mensal</option>
+              <option value="anual">Anual</option>
+            </select></label>
+          </div>
+          <div class="linha totais">
+            <p>Faltas <strong id="total-faltas">0 h 0 min</strong></p>
+            <p>Horas extra <strong id="total-extra">0 h 0 min</strong></p>
+          </div>
+          <div class="scroll"><table><thead><tr><th>Data</th><th>Funcionário</th><th>Tipo</th><th>Duração</th></tr></thead><tbody id="registos"></tbody></table></div>
+        </section>
+        <section class="cartao funcionario" aria-labelledby="titulo-funcionario">
+          <h2 id="titulo-funcionario">Funcionários</h2>
+          <form id="colaborador">
+            <label>Nome<input name="nome" maxlength="120" required></label>
+            <button class="secundario" type="submit">Adicionar funcionário</button>
+          </form>
+          <details class="gestao-funcionarios">
+            <summary>Gerir funcionários</summary>
+            <ul id="lista-funcionarios" aria-label="Funcionários"></ul>
+          </details>
+        </section>
       </div>
-      <section class="cartao mensal" aria-labelledby="titulo-mes">
-        <div class="cabecalho">
-          <div><h2 id="titulo-mes">Resumo por período</h2><p id="intervalo-resumo" aria-live="polite"></p></div>
-          <label>Período<select id="periodo-resumo">
-            <option value="diario" selected>Diário</option>
-            <option value="semanal">Semanal</option>
-            <option value="mensal">Mensal</option>
-            <option value="anual">Anual</option>
-          </select></label>
-        </div>
-        <div class="linha totais">
-          <p>Faltas <strong id="total-faltas">0 h 0 min</strong></p>
-          <p>Horas extra <strong id="total-extra">0 h 0 min</strong></p>
-        </div>
-        <div class="scroll"><table><thead><tr><th>Data</th><th>Funcionário</th><th>Tipo</th><th>Duração</th></tr></thead><tbody id="registos"></tbody></table></div>
-      </section>
-      <section class="cartao mensal-funcionarios" aria-labelledby="titulo-mensal-funcionarios">
-        <div class="acoes-exportacao">
-          <button type="button" class="secundario" id="exportar-excel" disabled>Exportar para Excel</button>
-        </div>
-        <div class="cabecalho">
-          <h2 id="titulo-mensal-funcionarios">Resumo mensal por funcionário</h2>
-          <label>Mês do resumo<input id="mes-funcionarios" type="month"></label>
-        </div>
-        <p id="estado-mensal" role="status"></p>
-        <div class="scroll"><table>
-          <thead><tr><th>Funcionário</th><th>Dias de falta</th><th>Horas de falta</th><th>Horas extra</th></tr></thead>
-          <tbody id="linhas-mensais"></tbody>
-        </table></div>
-      </section>
-      <section class="cartao funcionario" aria-labelledby="titulo-funcionario">
-        <h2 id="titulo-funcionario">Funcionários</h2>
-        <form id="colaborador">
-          <label>Nome<input name="nome" maxlength="120" required></label>
-          <button class="secundario" type="submit">Adicionar funcionário</button>
-        </form>
-        <details class="gestao-funcionarios">
-          <summary>Gerir funcionários</summary>
-          <ul id="lista-funcionarios" aria-label="Funcionários"></ul>
-        </details>
+      <section id="area-relatorios" aria-labelledby="titulo-relatorios" hidden>
+        <h1 id="titulo-relatorios" tabindex="-1">Relatórios</h1>
+        <section class="cartao mensal-funcionarios" aria-labelledby="titulo-mensal-funcionarios">
+          <div class="acoes-exportacao">
+            <button type="button" class="secundario" id="exportar-excel" disabled>Exportar para Excel</button>
+          </div>
+          <div class="cabecalho">
+            <h2 id="titulo-mensal-funcionarios">Resumo mensal por funcionário</h2>
+            <label>Mês do resumo<input id="mes-funcionarios" type="month"></label>
+          </div>
+          <p id="estado-mensal" role="status"></p>
+          <div class="scroll"><table>
+            <thead><tr><th>Funcionário</th><th>Dias de falta</th><th>Horas de falta</th><th>Horas extra</th></tr></thead>
+            <tbody id="linhas-mensais"></tbody>
+          </table></div>
+        </section>
       </section>
     </div>
     <p id="estado" role="status" aria-live="polite"></p>

@@ -98,3 +98,11 @@ legend { font-size: .9rem; font-weight: 700; margin-bottom: .35rem; padding: 0; 
 .navegacao-dia { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .3rem; }
 .navegacao-dia label { grid-column: 1 / -1; }
 .seta-dia { min-width: 44px; font-size: 1.15rem; }
+.modulos { margin-top: 1.15rem; }
+.modulo { min-height: 100px; text-align: left; color: var(--azul); }
+.modulo span { display: block; margin-top: .3rem; color: var(--muted); font-weight: 400; }
+.modulo:hover { background: #edf4ff; filter: none; }
+.voltar-menu { margin-bottom: 1rem; }
+@media (max-width: 540px) {
+  .modulos { grid-template-columns: 1fr; }
+}

@@ -307,7 +307,6 @@ async function listar() {
   document.querySelector('#total-faltas').textContent =
     diasInteiros ? dias + (totais.falta ? ' + ' + duracao(totais.falta) : '') : duracao(totais.falta);
   document.querySelector('#total-extra').textContent = duracao(totais.extra);
-  void atualizarResumoMensal();
 }
 
 async function guardar(evento, preparar) {
@@ -376,6 +375,29 @@ document.querySelector('#ver-hoje').addEventListener('click', () => {
 });
 
 periodo.addEventListener('change', atualizarLista);
+const menuInicial = document.querySelector('#menu-inicial');
+const voltarMenu = document.querySelector('#voltar-menu');
+let areaAberta;
+
+for (const modulo of menuInicial.querySelectorAll('[data-area]')) {
+  modulo.addEventListener('click', () => {
+    areaAberta = document.getElementById(modulo.dataset.area);
+    menuInicial.hidden = true;
+    areaAberta.hidden = false;
+    voltarMenu.hidden = false;
+    areaAberta.querySelector('h1').focus();
+    if (areaAberta.id === 'area-relatorios') void atualizarResumoMensal();
+  });
+}
+
+voltarMenu.addEventListener('click', () => {
+  areaAberta.hidden = true;
+  areaAberta = undefined;
+  voltarMenu.hidden = true;
+  menuInicial.hidden = false;
+  menuInicial.querySelector('h1').focus();
+});
+
 document.querySelector('#login').addEventListener('submit', async evento => {
   evento.preventDefault();
   const form = evento.currentTarget;
@@ -389,6 +411,7 @@ document.querySelector('#login').addEventListener('submit', async evento => {
     document.querySelector('#acesso').hidden = true;
     document.querySelector('.acoes').after(estado);
     document.querySelector('#painel').hidden = false;
+    menuInicial.querySelector('h1').focus();
     estado.textContent = '';
   } catch (erro) {
     authorization = undefined;
