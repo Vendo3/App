@@ -111,4 +111,7 @@ legend { font-size: .9rem; font-weight: 700; margin-bottom: .35rem; padding: 0; 
 #estado-fecho { margin-bottom: .85rem; color: var(--muted); }
 #linhas-fecho td:last-child span { display: block; margin-bottom: .3rem; }
 #relatorio-do-fecho { margin-top: 1rem; }
-#area-teste p { margin-top: .75rem; }
+.cabecalho-sumario { flex-wrap: wrap; }
+#form-sumario textarea { width: 100%; font: inherit; color: inherit; border: 1px solid #aebdd0; border-radius: 9px; padding: .65rem .75rem; resize: vertical; }
+#form-sumario button { justify-self: start; }
+#estado-sumario { margin-top: .75rem; color: var(--muted); }

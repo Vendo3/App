@@ -40,7 +40,7 @@ const server = http.createServer(async (req, res) => {
     let body = '';
     for await (const chunk of req) {
       body += chunk;
-      if (body.length > 4096) return res.status(413).json({ erro: 'Pedido demasiado grande.' });
+      if (body.length > 16384) return res.status(413).json({ erro: 'Pedido demasiado grande.' });
     }
     try {
       req.body = JSON.parse(body);

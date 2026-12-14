@@ -44,6 +44,13 @@ module.exports = async function handler(req, res, env = process.env) {
   const sql = neon(env.DATABASE_URL);
   try {
     if (req.method === 'GET') {
+      if (req.query.vista === 'sumario_diario') {
+        const data = req.query.dia;
+        if (!dataValida(data)) return res.status(400).json({ erro: 'Escolhe uma data válida.' });
+        const [sumario] = await sql`SELECT planeado, realizado, versao FROM public.sumarios_diarios WHERE data = ${data}`;
+        return res.status(200).json(sumario ?? { planeado: '', realizado: '', versao: 0 });
+      }
+
       const intervalo = intervaloResumo(req.query);
       if (!intervalo) return res.status(400).json({ erro: 'Indica uma data e um período válidos.' });
       const [colaboradores, registos] = await sql.transaction([
@@ -68,6 +75,22 @@ module.exports = async function handler(req, res, env = process.env) {
       return res.status(415).json({ erro: 'Pedido inválido.' });
     }
     const { tipo, nome, colaborador_id, data, data_fim = data, minutos, ativo, acao, registo_id, revisto } = req.body || {};
+    if (tipo === 'sumario_diario') {
+      const { planeado, realizado, versao } = req.body;
+      if (!dataValida(data) || !Number.isInteger(versao) || versao < 0 || versao >= 2147483647 ||
+          [planeado, realizado].some(valor => typeof valor !== 'string' || valor.length > 1000 || valor.includes('\u0000'))) {
+        return res.status(400).json({ erro: 'Verifica a data e o limite de 1000 caracteres por campo.' });
+      }
+      const [sumario] = await sql`INSERT INTO public.sumarios_diarios (data, planeado, realizado)
+        VALUES (${data}, ${planeado}, ${realizado})
+        ON CONFLICT (data) DO UPDATE SET planeado = EXCLUDED.planeado, realizado = EXCLUDED.realizado,
+          versao = sumarios_diarios.versao + 1
+        WHERE sumarios_diarios.versao = ${versao}
+        RETURNING versao`;
+      if (!sumario) return res.status(409).json({ erro: 'O sumário mudou noutro dispositivo. Copia as notas que escreveste e volta a abrir este dia.' });
+      return res.status(200).json(sumario);
+    }
+
     if (tipo === 'colaborador') {
       if (typeof nome !== 'string' || !nome.trim() || nome.trim().length > 120) {
         return res.status(400).json({ erro: 'Indica um nome até 120 caracteres.' });

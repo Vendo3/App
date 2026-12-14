@@ -447,6 +447,76 @@ async function atualizarFecho() {
   }
 }
 
+const dataSumario = document.querySelector('#data-sumario');
+const formSumario = document.querySelector('#form-sumario');
+const estadoSumario = document.querySelector('#estado-sumario');
+const guardarSumario = formSumario.querySelector('[type=submit]');
+const notasSumario = [formSumario.elements.planeado, formSumario.elements.realizado];
+let sumarioCarregado;
+let consultaSumario = 0;
+dataSumario.value = hoje;
+
+function notasAlteradas() {
+  return sumarioCarregado && notasSumario.some(campo => campo.value !== sumarioCarregado[campo.name]);
+}
+
+async function carregarSumario() {
+  const consulta = ++consultaSumario;
+  const data = dataSumario.value;
+  sumarioCarregado = undefined;
+  guardarSumario.disabled = true;
+  for (const campo of notasSumario) {
+    campo.disabled = true;
+    campo.value = '';
+  }
+  estadoSumario.textContent = 'A carregar o sumário…';
+  try {
+    const dados = await pedido('/api/assiduidade?vista=sumario_diario&dia=' + encodeURIComponent(data));
+    if (consulta !== consultaSumario) return;
+    sumarioCarregado = { ...dados, data };
+    for (const campo of notasSumario) {
+      campo.value = dados[campo.name];
+      campo.disabled = false;
+    }
+    guardarSumario.disabled = false;
+    estadoSumario.textContent = '';
+  } catch (erro) {
+    if (consulta === consultaSumario) estadoSumario.textContent = erro.message;
+  }
+}
+
+dataSumario.addEventListener('change', () => {
+  if (!dataSumario.value || (notasAlteradas() && !window.confirm('Há alterações por guardar. Queres mudar de dia e descartá-las?'))) {
+    dataSumario.value = sumarioCarregado?.data ?? hoje;
+    return;
+  }
+  void carregarSumario();
+});
+
+formSumario.addEventListener('submit', async evento => {
+  evento.preventDefault();
+  if (!sumarioCarregado || guardarSumario.disabled) return;
+  const notas = Object.fromEntries(new FormData(formSumario));
+  const { data, versao } = sumarioCarregado;
+  guardarSumario.disabled = dataSumario.disabled = true;
+  for (const campo of notasSumario) campo.disabled = true;
+  estadoSumario.textContent = 'A guardar…';
+  try {
+    const resultado = await pedido('/api/assiduidade', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Assiduidade': '1' },
+      body: JSON.stringify({ tipo: 'sumario_diario', data, versao, ...notas })
+    });
+    sumarioCarregado = { ...notas, data, versao: resultado.versao };
+    estadoSumario.textContent = 'Sumário guardado.';
+  } catch (erro) {
+    estadoSumario.textContent = erro.message;
+  } finally {
+    guardarSumario.disabled = dataSumario.disabled = false;
+    for (const campo of notasSumario) campo.disabled = false;
+  }
+});
+
 function abrirArea(id) {
   if (areaAberta) areaAberta.hidden = true;
   areaAberta = document.getElementById(id);
@@ -459,6 +529,7 @@ function abrirArea(id) {
     atualizarLista();
   }
   if (id === 'area-fecho') void atualizarFecho();
+  if (id === 'area-sumario' && !notasAlteradas() && !dataSumario.disabled) void carregarSumario();
 }
 
 for (const modulo of menuInicial.querySelectorAll('[data-area]')) {

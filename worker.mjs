@@ -22,7 +22,7 @@ export default {
         const { done, value } = await reader.read();
         if (done) break;
         size += value.byteLength;
-        if (size > 4096) {
+        if (size > 16384) {
           await reader.cancel();
           return Response.json({ erro: 'Pedido demasiado grande.' }, { status: 413 });
         }

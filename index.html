@@ -8,10 +8,10 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/icon-180.png">
-  <link rel="stylesheet" href="/assiduidade.css?v=16">
+  <link rel="stylesheet" href="/assiduidade.css?v=17">
   <script src="/fflate.js" defer></script>
   <script src="/resumo-excel.js" defer></script>
-  <script src="/assiduidade.js?v=13" defer></script>
+  <script src="/assiduidade.js?v=14" defer></script>
 </head>
 <body>
   <header class="topo">
@@ -44,8 +44,9 @@
             <strong>Fecho do mês</strong>
             <span>Rever faltas e aprovar horas extra</span>
           </button>
-          <button type="button" class="cartao modulo" data-area="area-teste">
-            <strong>Teste</strong>
+          <button type="button" class="cartao modulo" data-area="area-sumario">
+            <strong>Sumário do dia</strong>
+            <span>Planear o trabalho e anotar o que foi feito</span>
           </button>
         </div>
       </section>
@@ -140,9 +141,17 @@
           <button type="button" class="secundario" id="relatorio-do-fecho">Ir para exportação Excel</button>
         </section>
       </section>
-      <section id="area-teste" class="cartao" aria-labelledby="titulo-teste" hidden>
-        <h1 id="titulo-teste" tabindex="-1">Teste</h1>
-        <p>Área reservada para experimentar novas funcionalidades.</p>
+      <section id="area-sumario" class="cartao" aria-labelledby="titulo-sumario" hidden>
+        <div class="cabecalho cabecalho-sumario">
+          <h1 id="titulo-sumario" tabindex="-1">Sumário do dia</h1>
+          <label>Data do sumário<input id="data-sumario" type="date" required></label>
+        </div>
+        <form id="form-sumario">
+          <label>O que vou fazer<textarea name="planeado" maxlength="1000" rows="4"></textarea></label>
+          <label>O que fiz<textarea name="realizado" maxlength="1000" rows="4"></textarea></label>
+          <button type="submit" class="primario" disabled>Guardar sumário</button>
+        </form>
+        <p id="estado-sumario" role="status" aria-live="polite"></p>
       </section>
     </div>
     <p id="estado" role="status" aria-live="polite"></p>
